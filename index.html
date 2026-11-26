@@ -1,0 +1,3064 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c14">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>АШОТ E60: ПУТЬ НА ДР</title>
+<meta name="description" content="Сыграй за Ашота, заведи пятёру и получи приглашение на день рождения.">
+<meta property="og:title" content="АШОТ E60: ПУТЬ НА ДР">
+<meta property="og:description" content="Мини-игра-приглашение: собери детали, заведи E60 и доберись до праздника.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%230e0c14'/%3E%3Crect x='1' y='1' width='2' height='6' fill='%234fc3f7'/%3E%3Crect x='3' y='1' width='2' height='6' fill='%232a3a9e'/%3E%3Crect x='5' y='1' width='2' height='6' fill='%23e43a3e'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0e0c14;overflow:hidden;overscroll-behavior:none;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{position:fixed;top:0;right:0;bottom:0;left:0;color:#eceaf2;font-weight:700;
+  font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono","Courier New",monospace}
+button,a{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;background:none;text-decoration:none;touch-action:manipulation;cursor:pointer}
+#sa{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#screen{position:absolute;left:0;top:0;width:240px;height:320px;overflow:hidden;background:#0e0c14;--u:1px;--s:1px;--b:1px;--fs:11px}
+#floats,#signs{left:0;top:0}
+#screen.compact #dialog{bottom:auto;top:calc(var(--u)*24)}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated;-ms-interpolation-mode:nearest-neighbor}
+#ui{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;font-size:var(--fs);line-height:1.3}
+#ui>*{position:absolute}
+.sh{text-shadow:var(--s) var(--s) 0 #0e0c14}
+.hide{display:none!important}
+canvas.pix{image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated}
+/* --- HUD --- */
+#hudCount{left:calc(var(--u)*60);top:calc(var(--u)*4);font-size:calc(var(--fs)*.95);color:#f8d24a}
+#hudObj{left:50%;transform:translateX(-50%);top:calc(var(--u)*23);max-width:calc(var(--u)*232);font-size:calc(var(--fs)*.86);color:#eceaf2;text-align:center;background:rgba(14,12,20,.62);padding:0 calc(var(--u)*4);white-space:nowrap}
+#hudBtns{right:calc(var(--u)*2);top:calc(var(--u)*2);display:flex;gap:calc(var(--u)*2);pointer-events:auto}
+.ib{width:calc(var(--u)*16);height:calc(var(--u)*16);background:#24222e;border:var(--b) solid #0e0c14;box-shadow:inset 0 0 0 var(--b) #474552;display:flex;align-items:center;justify-content:center;padding:0}
+.ib svg{width:70%;height:70%;shape-rendering:crispEdges}
+/* --- dialog --- */
+#dialog{left:calc(var(--u)*4);right:calc(var(--u)*4);bottom:calc(var(--u)*4);min-height:calc(var(--u)*64);background:#eceaf2;color:#0e0c14;
+  border:var(--b) solid #0e0c14;box-shadow:inset 0 0 0 var(--b) #b4b2be, 0 0 0 var(--b) #eceaf2;padding:calc(var(--u)*4) calc(var(--u)*6) calc(var(--u)*6);pointer-events:auto}
+#dialog.idrive{background:#2b3550;color:#a8d8f4;box-shadow:inset 0 0 0 var(--b) #2a3a9e, 0 0 0 var(--b) #4fc3f7}
+#dlgHead{display:flex;align-items:center;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*2)}
+#dlgPic{width:calc(var(--u)*32);height:calc(var(--u)*22);background:#b4b2be;border:var(--b) solid #0e0c14}
+#dialog.idrive #dlgPic{background:#2a3a9e}
+#dlgName{font-size:calc(var(--fs)*.9);background:#0e0c14;color:#f8d24a;padding:0 calc(var(--u)*3)}
+#dialog.idrive #dlgName{color:#4fc3f7}
+#dlgText{white-space:pre-line;min-height:3.9em}
+#dlgNext{position:absolute;right:calc(var(--u)*5);bottom:calc(var(--u)*3);animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+/* --- toast / caption / floats --- */
+#toast{left:50%;top:calc(var(--u)*36);transform:translateX(-50%);max-width:calc(var(--u)*228);background:#0e0c14;border:var(--b) solid #f8d24a;
+  padding:calc(var(--u)*3) calc(var(--u)*6);display:flex;align-items:center;gap:calc(var(--u)*5);font-size:calc(var(--fs)*.9);color:#eceaf2}
+#toast canvas{width:calc(var(--u)*24);height:calc(var(--u)*24);flex:none}
+#caption{left:calc(var(--u)*6);right:calc(var(--u)*6);top:36%;text-align:center;font-size:calc(var(--fs)*1.6);letter-spacing:.06em;color:#eceaf2;background:rgba(14,12,20,.78);padding:calc(var(--u)*5) calc(var(--u)*4);box-shadow:0 0 0 var(--b) rgba(14,12,20,.5);animation:capIn .35s steps(4)}
+#caption small{display:block;font-size:.5em;letter-spacing:0;color:#f8d24a;margin-top:.4em}
+@keyframes capIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.mbar{display:flex;justify-content:center;gap:0;margin:.25em auto}
+.mbar i{display:block;width:calc(var(--u)*20);height:calc(var(--u)*3)}
+.mbar i:nth-child(1){background:#4fc3f7}.mbar i:nth-child(2){background:#2a3a9e}.mbar i:nth-child(3){background:#e43a3e}
+.fl{position:absolute;white-space:nowrap;font-size:calc(var(--fs)*.9);transform:translate(-50%,-100%);animation:flUp 1.3s steps(12) forwards}
+@keyframes flUp{0%{opacity:0;margin-top:0}12%{opacity:1}80%{opacity:1}100%{opacity:0;margin-top:calc(var(--u)*-22)}}
+/* --- title --- */
+#title{top:0;right:0;bottom:0;left:0;pointer-events:none}
+#logo{position:absolute;left:0;right:0;top:calc(var(--u)*10);text-align:center}
+#logo b{display:block;font-size:calc(var(--u)*24);line-height:1;color:#f8d24a;letter-spacing:.04em;
+  text-shadow:var(--s) var(--s) 0 #8a1e28,calc(var(--s)*2) calc(var(--s)*2) 0 #0e0c14}
+#logo b span{color:#eceaf2;text-shadow:var(--s) var(--s) 0 #2a3a9e,calc(var(--s)*2) calc(var(--s)*2) 0 #0e0c14}
+#logo em{display:block;font-style:normal;font-size:calc(var(--u)*12);color:#ff6fae;margin-top:calc(var(--u)*2)}
+#startBtn{position:absolute;left:50%;bottom:calc(var(--u)*24);transform:translateX(-50%);pointer-events:auto}
+#tHint{position:absolute;left:0;right:0;bottom:calc(var(--u)*7);text-align:center;font-size:calc(var(--fs)*.8);color:#b4b2be}
+/* --- pixel buttons --- */
+.pb{display:block;font-size:var(--fs);line-height:1.2;color:#0e0c14;background:#f8d24a;padding:calc(var(--u)*4) calc(var(--u)*10);text-align:center;
+  border:var(--b) solid #0e0c14;box-shadow:inset calc(var(--b)*-1) calc(var(--b)*-1) 0 #f28a22,inset var(--b) var(--b) 0 #eceaf2,var(--b) var(--b) 0 #0e0c14;white-space:nowrap}
+.pb:active{transform:translate(var(--b),var(--b));box-shadow:inset calc(var(--b)*-1) calc(var(--b)*-1) 0 #f28a22}
+.pb.alt{background:#4fc3f7;box-shadow:inset calc(var(--b)*-1) calc(var(--b)*-1) 0 #2a3a9e,inset var(--b) var(--b) 0 #a8d8f4,var(--b) var(--b) 0 #0e0c14}
+.pb.dim{background:#b4b2be;box-shadow:inset calc(var(--b)*-1) calc(var(--b)*-1) 0 #72707e,inset var(--b) var(--b) 0 #eceaf2,var(--b) var(--b) 0 #0e0c14}
+.pulse{animation:pulse 1s steps(2) infinite}
+@keyframes pulse{50%{background:#eceaf2}}
+/* --- pause --- */
+#pause{top:0;right:0;bottom:0;left:0;background:rgba(14,12,20,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*7);pointer-events:auto}
+#pause h3{font-size:calc(var(--fs)*1.4);color:#f8d24a;margin-bottom:calc(var(--u)*4)}
+#pause .pb{min-width:calc(var(--u)*170)}
+#pause p{font-size:calc(var(--fs)*.78);color:#b4b2be;text-align:center;max-width:calc(var(--u)*200);margin-top:calc(var(--u)*4)}
+/* --- race HUD --- */
+#raceLbl{left:calc(var(--u)*4);top:calc(var(--u)*3);font-size:calc(var(--fs)*.8);color:#eceaf2}
+#raceM5{left:calc(var(--u)*4);top:calc(var(--u)*24);font-size:calc(var(--fs)*.85);color:#eceaf2;background:#0e0c14;padding:0 calc(var(--u)*3);
+  border-left:calc(var(--u)*3) solid #4fc3f7;box-shadow:inset calc(var(--u)*3) 0 0 #2a3a9e,inset calc(var(--u)*6) 0 0 #e43a3e;padding-left:calc(var(--u)*8)}
+.sign{position:absolute;font-size:calc(var(--fs)*.72);color:#eceaf2;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.1;text-align:center}
+/* --- touch pad --- */
+#pad{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#pad>*{position:absolute;pointer-events:auto;touch-action:none}
+#dpad{width:150px;height:150px}
+#dpad i{position:absolute;background:#24222e;box-shadow:inset 0 -4px 0 #0e0c14,inset 0 3px 0 #474552}
+#dpad .h{left:0;right:0;top:33.3%;height:33.4%;border-radius:6px}
+#dpad .v{top:0;bottom:0;left:33.3%;width:33.4%;border-radius:6px}
+#dpad .c{left:33.3%;top:33.3%;width:33.4%;height:33.4%;background:#24222e;box-shadow:none;border-radius:50%}
+#dpad b{position:absolute;width:0;height:0;border:7px solid transparent;opacity:.75}
+#dpad b.u{left:50%;top:9%;margin-left:-7px;border-bottom-color:#72707e}
+#dpad b.d{left:50%;bottom:9%;margin-left:-7px;border-top-color:#72707e}
+#dpad b.l{top:50%;left:9%;margin-top:-7px;border-right-color:#72707e}
+#dpad b.r{top:50%;right:9%;margin-top:-7px;border-left-color:#72707e}
+#dpad.on-u b.u{border-bottom-color:#f8d24a}#dpad.on-d b.d{border-top-color:#f8d24a}#dpad.on-l b.l{border-right-color:#f8d24a}#dpad.on-r b.r{border-left-color:#f8d24a}#dpad[class*=on] b{opacity:1}
+#abtn{width:78px;height:78px;border-radius:50%;background:#e43a3e;box-shadow:inset -4px -6px 0 #8a1e28,inset 3px 4px 0 #ff6fae,0 0 0 4px #24222e;
+  display:flex;align-items:center;justify-content:center;font-size:26px;color:#ffc6e0}
+#abtn.on{transform:translateY(2px);background:#8a1e28}
+#padHint{left:0;right:0;text-align:center;font-size:11px;color:#72707e;pointer-events:none!important}
+/* --- invitation --- */
+#invite{position:fixed;top:0;right:0;bottom:0;left:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  background:#0e0c14;padding:max(10px,env(safe-area-inset-top)) 10px max(18px,env(safe-area-inset-bottom))}
+#invite .col{width:min(100%,430px);margin:0 auto;font-size:14px;line-height:1.35}
+#mini{display:block;margin:0 auto}
+#stats{margin:10px 0 0;padding:8px 10px;background:#24222e;border:3px solid #474552;font-size:12.5px;color:#b4b2be;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+#stats b{color:#f8d24a;text-align:right}
+#stats .st-h{grid-column:1/3;color:#4fc3f7;font-size:11px;letter-spacing:.06em;margin-bottom:2px}
+#ticket{-webkit-user-select:text;user-select:text;position:relative;margin:12px 0 0;background:#eceaf2;color:#0e0c14;border:3px solid #0e0c14;box-shadow:6px 6px 0 #2a3a9e,6px 6px 0 3px #0e0c14}
+#ticket .tk-top{background:#0e0c14;color:#eceaf2;padding:6px 10px;font-size:11px;letter-spacing:.1em;display:flex;justify-content:space-between}
+#ticket .tk-m{display:flex;height:6px}#ticket .tk-m i{flex:1}
+#ticket .tk-m i:nth-child(1){background:#4fc3f7}#ticket .tk-m i:nth-child(2){background:#2a3a9e}#ticket .tk-m i:nth-child(3){background:#e43a3e}
+#ticket .tk-body{padding:12px 14px 10px}
+#ticket h2{font-size:19px;line-height:1.18;margin-bottom:10px}
+#ticket .row{display:flex;gap:10px;margin:6px 0;align-items:flex-start}
+#ticket .row i{flex:none;font-style:normal;font-size:10px;background:#0e0c14;color:#f8d24a;padding:2px 5px;margin-top:2px;min-width:62px;text-align:center}
+#ticket .perf{border-top:3px dashed #72707e;margin:10px -14px 0;position:relative}
+#ticket .perf:before,#ticket .perf:after{content:"";position:absolute;top:-10px;width:16px;height:16px;border-radius:50%;background:#0e0c14}
+#ticket .perf:before{left:-11px}#ticket .perf:after{right:-11px}
+#ticket .tk-foot{padding:8px 14px 12px;font-size:11px;color:#474552;display:flex;justify-content:space-between;gap:8px}
+#btns{display:flex;flex-direction:column;gap:10px;margin:18px 0 4px}
+#btns .pb{font-size:15px;padding:11px 10px;--b:3px}
+#note{font-size:13px;color:#f8d24a;text-align:center;margin-top:8px;min-height:1em}
+</style>
+</head>
+<body>
+<div id="sa"></div>
+<div id="screen">
+  <canvas id="cv" width="240" height="320"></canvas>
+  <div id="ui">
+    <div id="hudCount" class="sh hide"></div>
+    <div id="hudObj" class="sh hide"></div>
+    <div id="raceLbl" class="sh hide">ДО ПРАЗДНИКА</div>
+    <div id="raceM5" class="hide">M5 · V10</div>
+    <div id="signs"></div>
+    <div id="floats"></div>
+    <div id="caption" class="sh hide"></div>
+    <div id="toast" class="hide"><canvas class="pix" width="12" height="12"></canvas><span></span></div>
+    <div id="title" class="hide">
+      <div id="logo"><b>АШОТ <span>E60</span></b><div class="mbar"><i></i><i></i><i></i></div><em class="sh">ПУТЬ НА ДР</em></div>
+      <button id="startBtn" class="pb pulse">▶ СТАРТ</button>
+      <div id="tHint" class="sh">тапни — включится звук</div>
+    </div>
+    <div id="dialog" class="hide">
+      <div id="dlgHead"><canvas id="dlgPic" class="pix" width="24" height="16"></canvas><span id="dlgName"></span></div>
+      <div id="dlgText"></div><div id="dlgNext">▼</div>
+    </div>
+    <div id="hudBtns" class="hide">
+      <button class="ib" id="btnMute" aria-label="Звук"></button>
+      <button class="ib" id="btnPause" aria-label="Пауза"><svg viewBox="0 0 8 8"><rect x="1" y="1" width="2" height="6" fill="#eceaf2"/><rect x="5" y="1" width="2" height="6" fill="#eceaf2"/></svg></button>
+    </div>
+    <div id="pause" class="hide">
+      <h3 class="sh">ПАУЗА</h3>
+      <button class="pb" id="pResume">Продолжить</button>
+      <button class="pb dim" id="pMute">Звук: вкл</button>
+      <button class="pb alt" id="pSkip">Пропустить к приглашению</button>
+      <p class="sh">Телефон: крестик и кнопка A, или просто тапай по экрану. ПК: стрелки/WASD и Space.</p>
+    </div>
+  </div>
+</div>
+<div id="pad" class="hide">
+  <div id="dpad"><i class="h"></i><i class="v"></i><i class="c"></i><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b></div>
+  <div id="abtn">A</div>
+  <div id="padHint"></div>
+</div>
+<div id="invite" class="hide">
+  <div class="col">
+    <canvas id="mini" class="pix" width="160" height="84"></canvas>
+    <div id="stats"></div>
+    <div id="ticket">
+      <div class="tk-top"><span>БИЛЕТ НА ДР</span><span>РЕЙС: ДВОР → ПРАЗДНИК</span></div>
+      <div class="tk-m"><i></i><i></i><i></i></div>
+      <div class="tk-body">
+        <h2 id="tkTitle"></h2>
+        <div class="row"><i>КОГДА</i><span id="tkWhen"></span></div>
+        <div class="row"><i>ГДЕ</i><span id="tkWhere"></span></div>
+        <div class="row" id="tkDetRow"><i>ДЕТАЛИ</i><span id="tkDet"></span></div>
+        <div class="row" id="tkRsvpRow"><i>ОТВЕТ</i><span id="tkRsvp"></span></div>
+        <div class="perf"></div>
+      </div>
+      <div class="tk-foot"><span id="tkCar"></span><span>МЕСТО: любое · Ашот займёт два</span></div>
+    </div>
+    <div id="btns">
+      <a class="pb" id="bYes" target="_blank" rel="noopener">Я буду</a>
+      <button class="pb dim" id="bAgain">Пройти ещё раз</button>
+    </div>
+    <div id="note"></div>
+  </div>
+</div>
+<script>
+'use strict';
+// =====================================================================
+//  CONFIG — всё, что нужно поменять под себя. Остальной код можно не трогать.
+// =====================================================================
+const CONFIG = {
+  name:        'Ашот',                       // имя именинника
+  dateText:    '3 декабря, четверг',         // дата в приглашении
+  time:        '18:00',                      // время начала
+  place:       'Хачапури Лесной Городок',    // место
+  address:     '',                           // адрес; '' — не показывается
+  details:     'Дресс-код: улыбка и хорошее настроение', // доп. строка; '' — не показывается
+  rsvpText:    'напиши Ашоту в Telegram: @Oneshotik',   // строка «Ответ» в билете; '' — скрыта
+  rsvpUrl:     'https://t.me/Oneshotik',     // куда ведёт кнопка «Я буду»; '' — кнопка просто празднует
+  rsvpMessage: 'Ашот, я буду на твоём ДР! 🎉', // текст, который сразу появится в чате Telegram
+  carColor:    'black',                      // black | white | silver | gray | blue | red | 'чёрный' … или '#RRGGBB'
+  plate:       '',                           // номер машины, например 'А777АА 77'; '' = без номера
+};
+
+// ----- ПАЛИТРА (одна на всю игру, 32 цвета). t/u/v — кузов машины, задаются из CONFIG.carColor -----
+const PAL = {'0':'#0e0c14', '1':'#24222e', '2':'#474552', '3':'#72707e', '4':'#b4b2be', '5':'#eceaf2', '6':'#8a5638', '7':'#c48a60', '8':'#e2ac80', '9':'#251a14', 'a':'#553828', 'b':'#9c6a3c', 'c':'#ff6fae', 'd':'#ffc6e0', 'e':'#2b3550', 'f':'#2f5e36', 'g':'#4b8f45', 'h':'#6fd04e', 'i':'#e4c47e', 'j':'#cdb894', 'k':'#8f7c64', 'l':'#2a3a9e', 'm':'#4fc3f7', 'n':'#e43a3e', 'o':'#8a1e28', 'p':'#f8d24a', 'q':'#f28a22', 'r':'#4f78a6', 's':'#a8d8f4'};
+
+// =====================================================================
+//  ВНЕШНОСТЬ АШОТА — спрайт 24×32, символы = цвета из PAL, '.' = прозрачно.
+//  9 = волосы/борода, c/d = розовые очки, 7/8/6 = кожа, 1/3 = рубашка
+//  (3 — белая полоска), e = татуировки, h = зелёный браслет.
+//  Вид спереди и сзади собирается из головы (15 строк), торса (10) и ног (7).
+// =====================================================================
+const ASHOT = {
+  downHead: [
+    "........................",
+    ".........000000.........",
+    "........0a9aa9a0........",
+    ".......0a99a99a90.......",
+    "......099a99a99990......",
+    "......069999999960......",
+    "......067888888760......",
+    "......069998899960......",
+    ".....0dcccc44dcccc0.....",
+    "....07cc0cc88cc0cc70....",
+    "....0697777867777960....",
+    ".....09979999997990.....",
+    ".....099a966669a990.....",
+    "......0999a99a9990......",
+    "........09999990........",
+  ],
+  downTorso: [
+    "....0000414664140000....",
+    "...014114177771411410...",
+    "...014111417714111410...",
+    "...033031131131130330...",
+    "...087031131131130e70...",
+    "...07e031131431130ee0...",
+    "...077031131131130ee0...",
+    "...0hh031131131130ee0...",
+    "...087031131131130e70...",
+    "...076000000000000670...",
+  ],
+  downLegs: [[
+    "....0001211111121000....",
+    "......012110011210......",
+    "......012110011210......",
+    "......011210012110......",
+    "......022110011220......",
+    "......021100001120......",
+    "......000000000000......",
+  ], [
+    "....0001211111121000....",
+    "......012110011210......",
+    "......012110021120......",
+    "......011210001120......",
+    "......022110000000......",
+    "......021100............",
+    "......000000............",
+  ], [
+    "....0001211111121000....",
+    "......012110011210......",
+    "......021120011210......",
+    "......021100012110......",
+    "......000000011220......",
+    "............001120......",
+    "............000000......",
+  ]],
+  upHead: [
+    "........................",
+    ".........000000.........",
+    "........0a9aa9a0........",
+    ".......0a99a99a90.......",
+    "......099a99a99990......",
+    "......099a999a9990......",
+    "......099999a99990......",
+    "......069999999960......",
+    "......066999999660......",
+    "....0766969969669670....",
+    "....0696666666666960....",
+    ".....09967777776990.....",
+    ".....09967777776990.....",
+    "......099677776990......",
+    "........00677600........",
+  ],
+  upTorso: [
+    "....0000144444410000....",
+    "...013132222222231310...",
+    "...013131131131131310...",
+    "...033031131131130330...",
+    "...0e7031131131130770...",
+    "...0ee031131131130e70...",
+    "...0ee031131131130770...",
+    "...0ee031131131130hh0...",
+    "...0e7031131131130780...",
+    "...067000000000000760...",
+  ],
+  upLegs: [[
+    "....0001111111111000....",
+    "......012110011210......",
+    "......012110011210......",
+    "......011210012110......",
+    "......022110011220......",
+    "......022100001220......",
+    "......000000000000......",
+  ], [
+    "....0001111111111000....",
+    "......012110011210......",
+    "......012110021120......",
+    "......011210002220......",
+    "......022110000000......",
+    "......022100............",
+    "......000000............",
+  ], [
+    "....0001111111111000....",
+    "......012110011210......",
+    "......021120011210......",
+    "......022200012110......",
+    "......000000011220......",
+    "............001220......",
+    "............000000......",
+  ]],
+  // вид сбоку (смотрит вправо, влево — зеркально): стойка, шаг A, шаг B
+  side: [[
+    "........................",
+    "..........000000........",
+    ".........0a9aa9a0.......",
+    "........0a99a99a90......",
+    ".......09a99a99a990.....",
+    "......0669999999990.....",
+    "......0696666998880.....",
+    "......0666666688990.....",
+    "......066666633dcc0.....",
+    "......06667677c0c70.....",
+    "......06667977777860....",
+    "......0666999999990.....",
+    ".......06699a999690.....",
+    ".......06999a99990......",
+    "........069999990.......",
+    "........000111460.......",
+    ".......0101310470.......",
+    ".......0101310140.......",
+    ".......0103330130.......",
+    ".......0130870130.......",
+    ".......01307e0130.......",
+    ".......0130770130.......",
+    ".......0130hh0130.......",
+    ".......0130760130.......",
+    ".......0000760000.......",
+    ".........0100110........",
+    ".........0121110........",
+    ".........0121110........",
+    ".........0121110........",
+    ".........0221110........",
+    ".........02111110.......",
+    ".........00000000.......",
+  ], [
+    "........................",
+    "..........000000........",
+    ".........0a9aa9a0.......",
+    "........0a99a99a90......",
+    ".......09a99a99a990.....",
+    "......0669999999990.....",
+    "......0696666998880.....",
+    "......0666666688990.....",
+    "......066666633dcc0.....",
+    "......06667677c0c70.....",
+    "......06667977777860....",
+    "......0666999999990.....",
+    ".......06699a999690.....",
+    ".......06999a99990......",
+    "........069999990.......",
+    "........000111460.......",
+    ".......0101310470.......",
+    ".......0101310140.......",
+    ".......0103330130.......",
+    ".......0130870130.......",
+    ".......013107e030.......",
+    ".......0131077030.......",
+    ".......013110hh00.......",
+    ".......0131107600.......",
+    ".......0000000000.......",
+    ".........0121110........",
+    "........012111210.......",
+    ".......0111001210.......",
+    "......01110..01210......",
+    ".....01110....01210.....",
+    "...021110.....0211110...",
+    "...000000.....0000000...",
+  ], [
+    "........................",
+    "..........000000........",
+    ".........0a9aa9a0.......",
+    "........0a99a99a90......",
+    ".......09a99a99a990.....",
+    "......0669999999990.....",
+    "......0696666998880.....",
+    "......0666666688990.....",
+    "......066666633dcc0.....",
+    "......06667677c0c70.....",
+    "......06667977777860....",
+    "......0666999999990.....",
+    ".......06699a999690.....",
+    ".......06999a99990......",
+    "........069999990.......",
+    "........000111460.......",
+    ".......0101310470.......",
+    ".......0101310140.......",
+    ".......0103330130.......",
+    ".......0130870130.......",
+    ".......0107e01130.......",
+    ".......0107701130.......",
+    ".......00hh031130.......",
+    ".......0076031130.......",
+    ".......0000000000.......",
+    ".........0121110........",
+    "........012111210.......",
+    ".......0121001110.......",
+    "......01210..01110......",
+    ".....01210....01110.....",
+    "...021110.....0211110...",
+    "...000000.....0000000...",
+  ]],
+};
+
+// ----- остальные спрайты -----
+const SPR = {
+  // BMW E60 спереди (кольца ангельских глазок не горят)
+  carFront: [
+    "...................00uuuuuuuuuuuuuuuuuuuuuu00...................",
+    "..................0tvvvvvvvvvvvvvvvvvvvvvvvvt0..................",
+    ".................0t0teeeeeeeeeeeeeeeeeeeeeet0t0.................",
+    "................0t0teeeereeeseeeeeeseeereeeet0t0................",
+    "...............0t0teeeereeeseeeeeeeeseeereeeet0t0...............",
+    ".......000000..0tteeeereeeeeeeeeeeeeeeeeereeeett0..000000.......",
+    "......0vvvvvv00tteeeeereeeeeeeeeeeeeeeeeereeeeett00vvvvvv0......",
+    "......0uuuuuu0tteeeeereeeeeeeeeeeeeeeeeeeereeeeett0uuuuuu0......",
+    "......0utttttuttttttttttttttttttttttttttttttttttttutttttu0......",
+    ".......0000uuuuuvuuuuuuuuuuuuuvuuvuuuuuuuuuuuuuvuuuuu0000.......",
+    ".......00uuuuuuuuvvuuuuuuuuuuuvuuvuuuuuuuuuuuvvuuuuuuuu00.......",
+    ".....00uuuuuuuuuuuuvuuuuuuuuuuvuuvuuuuuuuuuuvuuuuuuuuuuuu00.....",
+    "....0vuuvvuuuuuuuuuuvvuuuuuuuuvuuvuuuuuuuuvvuuuuuuuuuuvvuuv0....",
+    "...0vuuuuuvvvuuuuuuuuuvuuuuuuuvuuvuuuuuuuvuuuuuuuuuvvvuuuuuv0...",
+    "...0vuuuuuuuuvvvuuuuuuuvvuuuuuvuuvuuuuuvvuuuuuuuvvvuuuuuuuuv0...",
+    "..0vuuuuuuuuuuuuvvvuuuuuuvuuuuuuuuuuuuvuuuuuuvvvuuuuuuuuuuuuv0..",
+    ".00vuuuuuuuuuuuuuuuvvuuuu00000000000000uuuuvvuuuuuuuuuuuuuuuv00.",
+    "0t0000uuuuuuuuuuuuuuuuuuuu4444uuuu4444uuuuuuuuuuuuuuuuuuuu0000t0",
+    ".0e44400000uuuuuuuuuuuuu0452024uu4202540uuuuuuuuuuuuu00000444e0.",
+    ".0eeeee444400000uuuuuuuu0452024uu4202540uuuuuuuu000004444eeeee0.",
+    ".0eeee33333ee44444400uu0u402024uu420204u0uu00444444ee33333eeee0.",
+    ".0eee3eeeee3ee3333e44440u402024uu420204u04444e3333ee3eeeee3eee0.",
+    ".0eee3eeeee3e3eeee3eeee0u402024uu420204u0eeee3eeee3e3eeeee3eee0.",
+    ".0eee3eeeee3e3eeee3eeee0u402024uu420204u0eeee3eeee3e3eeeee3eee0.",
+    "0tueee33333eee3333eeeee0u402024uu420204u0eeeee3333eee33333eeeut0",
+    "0tuu000000000000000000uuu402024uu420204uuu000000000000000000uut0",
+    "0tuuuuuuuuuuuuuuuuuuuuuuuu4444uuuu4444uuuuuuuuuuuuuuuuuuuuuuuut0",
+    "0tvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvt0",
+    "0tuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuut0",
+    "0tuu3333uuu000000000000000000000000000000000000000000uuu3333uut0",
+    "0tu445444uuu1010101010101010101001010101010101010101uuu444544ut0",
+    "0tuu3333uuuu0101010101010101010110101010101010101010uuuu3333uut0",
+    ".00000000000101010101010101010100101010101010101010100000000000.",
+    "..000000000.0.0.0.0.0.0.0.0.0.0..0.0.0.0.0.0.0.0.0.0.000000000..",
+    ".00111111000000000000000000000000000000000000000000000011111100.",
+    "..01111110............................................01111110..",
+    "..00000000............................................00000000..",
+    "..00000000............................................00000000..",
+  ],
+  // BMW E60 спереди, ангельские глазки горят
+  carFrontLit: [
+    "...................00uuuuuuuuuuuuuuuuuuuuuu00...................",
+    "..................0tvvvvvvvvvvvvvvvvvvvvvvvvt0..................",
+    ".................0t0teeeeeeeeeeeeeeeeeeeeeet0t0.................",
+    "................0t0teeeereeeseeeeeeseeereeeet0t0................",
+    "...............0t0teeeereeeseeeeeeeeseeereeeet0t0...............",
+    ".......000000..0tteeeereeeeeeeeeeeeeeeeeereeeett0..000000.......",
+    "......0vvvvvv00tteeeeereeeeeeeeeeeeeeeeeereeeeett00vvvvvv0......",
+    "......0uuuuuu0tteeeeereeeeeeeeeeeeeeeeeeeereeeeett0uuuuuu0......",
+    "......0utttttuttttttttttttttttttttttttttttttttttttutttttu0......",
+    ".......0000uuuuuvuuuuuuuuuuuuuvuuvuuuuuuuuuuuuuvuuuuu0000.......",
+    ".......00uuuuuuuuvvuuuuuuuuuuuvuuvuuuuuuuuuuuvvuuuuuuuu00.......",
+    ".....00uuuuuuuuuuuuvuuuuuuuuuuvuuvuuuuuuuuuuvuuuuuuuuuuuu00.....",
+    "....0vuuvvuuuuuuuuuuvvuuuuuuuuvuuvuuuuuuuuvvuuuuuuuuuuvvuuv0....",
+    "...0vuuuuuvvvuuuuuuuuuvuuuuuuuvuuvuuuuuuuvuuuuuuuuuvvvuuuuuv0...",
+    "...0vuuuuuuuuvvvuuuuuuuvvuuuuuvuuvuuuuuvvuuuuuuuvvvuuuuuuuuv0...",
+    "..0vuuuuuuuuuuuuvvvuuuuuuvuuuuuuuuuuuuvuuuuuuvvvuuuuuuuuuuuuv0..",
+    ".00vuuuuuuuuuuuuuuuvvuuuu00000000000000uuuuvvuuuuuuuuuuuuuuuv00.",
+    "0t0000uuuuuuuuuuuuuuuuuuuu4444uuuu4444uuuuuuuuuuuuuuuuuuuu0000t0",
+    ".0e44400000uuuuuuuuuuuuu0452024uu4202540uuuuuuuuuuuuu00000444e0.",
+    ".0eeeee444400000uuuuuuuu0452024uu4202540uuuuuuuu000004444eeeee0.",
+    ".0eeee55555ee44444400uu0u402024uu420204u0uu00444444ee55555eeee0.",
+    ".0eee5eeeeesee5555e44440u402024uu420204u04444e5555eeseeeee5eee0.",
+    ".0eee5eeeeese5eeeeseeee0u402024uu420204u0eeeeseeee5eseeeee5eee0.",
+    ".0eee5eeeeese5eeeeseeee0u402024uu420204u0eeeeseeee5eseeeee5eee0.",
+    "0tueeessssseeesssseeeee0u402024uu420204u0eeeeesssseeessssseeeut0",
+    "0tuu000000000000000000uuu402024uu420204uuu000000000000000000uut0",
+    "0tuuuuuuuuuuuuuuuuuuuuuuuu4444uuuu4444uuuuuuuuuuuuuuuuuuuuuuuut0",
+    "0tvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvt0",
+    "0tuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuut0",
+    "0tuu3333uuu000000000000000000000000000000000000000000uuu3333uut0",
+    "0tu445444uuu1010101010101010101001010101010101010101uuu444544ut0",
+    "0tuu3333uuuu0101010101010101010110101010101010101010uuuu3333uut0",
+    ".00000000000101010101010101010100101010101010101010100000000000.",
+    "..000000000.0.0.0.0.0.0.0.0.0.0..0.0.0.0.0.0.0.0.0.0.000000000..",
+    ".00111111000000000000000000000000000000000000000000000011111100.",
+    "..01111110............................................01111110..",
+    "..00000000............................................00000000..",
+    "..00000000............................................00000000..",
+  ],
+  // BMW E60 сверху (заезд), L-образные фонари внизу
+  carTop: [
+    "...04444444400444444440...",
+    "..0eseeseu400004ueseese0..",
+    ".0e5ee5eeu400004uee5ee5e0.",
+    "0ueeeeeeuuuuuuuuuueeeeeeu0",
+    "0vvuuuuuuuuuuuuuuuuuuuutt0",
+    "0vvuvuuuuvuuuuuuvuuuuvutt0",
+    "0vvuuvuuuvuuuuuuvuuuvuutt0",
+    "0vvuuvuuuuvuuuuvuuuuvuutt0",
+    "0vvuuuvuuuvuuuuvuuuvuuutt0",
+    "0vvuuuvuuuuvuuvuuuuvuuutt0",
+    "0vvuuuuvuuuvuuvuuuvuuuutt0",
+    "0vvuuuuvuuuuvvuuuuvuuuutt0",
+    "0vvuuuuuvuuuvvuuuvuuuuutt0",
+    "0vvuuuuuvuuuuuuuuvuuuuutt0",
+    "0vvuuuuuuvuuuuuuvuuuuuutt0",
+    "0vvuuuuuuvuuuuuuvuuuuuutt0",
+    "0vvuuuuuuuvuuuuvuuuuuuutt0",
+    "0vvuttttttttttttttttttutt0",
+    "0vvueeeeeeeeeeeeeeeeeeutt0",
+    "vuvueesereeeeeeeereseeutuv",
+    "uuvueeseeeeeeeeeeeeseeutuu",
+    "0vvueeseeeeeeeeeeeeseeutt0",
+    "0vvuueseeeeeeeeeeeeseuutt0",
+    "0vvuteseeeeeeeeeeeesetutt0",
+    "0vvutvvvvvvvvvvvvvvvvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvutvuuuuuuuuuuuuuuvtutt0",
+    "0vvuteeeeeeeeeeeeeeeetutt0",
+    "0vvuteereeeeeeeeeereetutt0",
+    "0vvuuuereeeeeeeeeereuuutt0",
+    "0vvuuuereeeeeeeeeereuuutt0",
+    "0vvuuuuuuuuuuuuuuuuuuuutt0",
+    "0vvuuuuuuuuuuuuuuuuuuuutt0",
+    "0vvuuuuuuuuuuuuuuuuuuuutt0",
+    "0nvuuuuuuuuuuuuuuuuuuuutn0",
+    "0nouttttttttttttttttttuon0",
+    "0nouvvvvvvvvvvvvvvvvvvuon0",
+    "0nouuuuuuuuuuuuuuuuuuuuon0",
+    "0nouuuuuuuuuuuuuuuuuuuuon0",
+    "0nooooouuuuuuuuuuuuooooon0",
+    ".0nnnnnnuuuuuuuuuunnnnnn0.",
+    "..0000000000000000000000..",
+  ],
+  // NPC: Евгения Борисовна
+  baba0: [
+    "........................",
+    "........................",
+    "..........0000..........",
+    "........00nnnn00........",
+    ".......0nnpnnpnnn0......",
+    "......0nnnnnnnnpnn0.....",
+    "......0nn88888888n0.....",
+    "......0n8888888888n0....",
+    "......0n8888888888n0....",
+    "......0n8404884048n0....",
+    "......0n8888888888n0....",
+    "......0n88887688888n0...",
+    "......0n88866668888n0...",
+    ".......0n888888888n0....",
+    "........00nnpnnn00......",
+    "......0lll0nnnn0lll0....",
+    ".....0llrll0nn0llrll0...",
+    ".....0lrlll0000lllrl0...",
+    ".....0llll5llll5llll0...",
+    ".....0l8llllllllll8l0...",
+    ".....0l8llllllllll8l0...",
+    ".....0880lll55lll0880...",
+    "......00alllllllla00....",
+    "......0aaaaaaaaaaaa0....",
+    "......0abaaaaaaaaba0....",
+    "......0aaaaaaaaaaaa0....",
+    "......0aaaaaaaaaaaa0....",
+    ".......00a00000a00......",
+    "........0660..0660......",
+    "........0660..0660......",
+    ".......00000..00000.....",
+    "........................",
+  ],
+  baba1: [
+    "........................",
+    "........................",
+    "..........0000..........",
+    "........00nnnn00........",
+    ".......0nnpnnpnnn0......",
+    "......0nnnnnnnnpnn0.....",
+    "......0nn88888888n0.....",
+    "......0n8888888888n0....",
+    "......0n8888888888n0....",
+    "......0n8404884048n0....",
+    "......0n8888888888n0....",
+    "......0n88887688888n0...",
+    "......0n88866668888n0...",
+    ".......0n888888888n0....",
+    "........00nnpnnn0008....",
+    "......0lll0nnnn0ll88....",
+    ".....0llrll0nn0llrl80...",
+    ".....0lrlll0000llll00...",
+    ".....0llll5llll5lll00...",
+    ".....0l8lllllllll.l00...",
+    ".....0l8lllllllllll00...",
+    ".....0880lll55lll0l00...",
+    "......00alllllllla00....",
+    "......0aaaaaaaaaaaa0....",
+    "......0abaaaaaaaaba0....",
+    "......0aaaaaaaaaaaa0....",
+    "......0aaaaaaaaaaaa0....",
+    ".......00a00000a00......",
+    "........0660..0660......",
+    "........0660..0660......",
+    ".......00000..00000.....",
+    "........................",
+  ],
+  // NPC: мастер Карен
+  palych0: [
+    "........................",
+    "........................",
+    "........00000000........",
+    ".......0llllllll0.......",
+    "......0lllll5llll0......",
+    "......0llllllllll0......",
+    ".....00000000000000.....",
+    "......0337777777330.....",
+    "......0377777777730.....",
+    "......0370777707730.....",
+    "......0377777777730.....",
+    "......0376333336730.....",
+    "......0773333333770.....",
+    ".......07766667770......",
+    "........07777770........",
+    ".......004777740.0......",
+    "......0rr4455445rr0.....",
+    ".....0rrl0r4445r0lrr0...",
+    ".....0rrl0rrrrrr0l..44..",
+    ".....0rrl0rr55rr0l..40..",
+    ".....0770rrrrrrrr0..4...",
+    ".....0770rrrrrrrr0..4...",
+    ".....0770rrrrrrrr0770...",
+    ".....0760rrrrrrrr0760...",
+    "......00rrrrrrrrrr00....",
+    "......0rrrrr00rrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0lllll00lllll0....",
+    "......00000000000000....",
+    ".....00000000.0000000...",
+    "........................",
+  ],
+  palych1: [
+    "........................",
+    "........................",
+    "........00000000........",
+    ".......0llllllll0.......",
+    "......0lllll5llll0......",
+    "......0llllllllll0......",
+    ".....00000000000000.....",
+    "......0337777777330.....",
+    "......0377777777730.....",
+    "......0370777707730.....",
+    "......0377777777730.....",
+    "......0376333336730.....",
+    "......0773333333770.....",
+    ".......07766667770......",
+    "........07777770........",
+    ".......004777740.0......",
+    "......0rr4455445rr..44..",
+    ".....0rrl0r4445r0l..40..",
+    ".....0rrl0rrrrrr0l..4...",
+    ".....0rrl0rr55rr0l..4...",
+    ".....0770rrrrrrrr0770...",
+    ".....0770rrrrrrrr0770...",
+    ".....0770rrrrrrrr0770...",
+    ".....0760rrrrrrrr0760...",
+    "......00rrrrrrrrrr00....",
+    "......0rrrrr00rrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0lllll00lllll0....",
+    "......00000000000000....",
+    ".....00000000.0000000...",
+    "........................",
+  ],
+  // NPC: сосед Владик
+  sosed0: [
+    "........................",
+    "........................",
+    ".........000000.........",
+    "........09999990........",
+    ".......0999a99990.......",
+    "......09999999a990......",
+    "......0997777779990.....",
+    "......0977777777790.....",
+    "......0770777707770.....",
+    "......0770777707770.....",
+    "......0777777777770.....",
+    "......0767766677670.....",
+    ".......07766667770......",
+    "........07777770........",
+    ".......0no077770on0.....",
+    "......0nnno0000onnn0....",
+    ".....0nnnnoooooonnnn0...",
+    ".....0nnn0nnnnnn0nnn0...",
+    ".....0nnn0n4nn4n0nnn0...",
+    ".....0nnn0nnnnnn0nnn0...",
+    ".....0nnn0nnnnnn0nnn0...",
+    ".....0nnn0nooooo0nnn0...",
+    ".....0770nnnnnnnn0770...",
+    ".....0760nnnnnnnn0760...",
+    "......0rrrrrrrrrrrr0....",
+    "......0rrrrr00rrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......05555500555550....",
+    "......000000000000000...",
+    "........................",
+  ],
+  sosed1: [
+    "........................",
+    "........................",
+    ".........000000.........",
+    "........09999990........",
+    ".......0999a99990.......",
+    "......09999999a990......",
+    "......0997777779990.....",
+    "......0977777777790.....",
+    "......0770777777770.....",
+    "......0700077000770.....",
+    "......0777777777770.....",
+    "......0767766677670.....",
+    ".......07766667770......",
+    "........07777770........",
+    ".......0no077770on0.....",
+    "......0nnno0000onnn0....",
+    ".....0nnnnoooooonnnn0...",
+    ".....0nnn0nnnnnn0nnn0...",
+    ".....0nnn0n4nn4n0nnn0...",
+    ".....0nnn0nnnnnn0nnn0...",
+    ".....0nnn0nnnnnn0nnn0...",
+    ".....0nnn0nooooo0nnn0...",
+    ".....0770nnnnnnnn0770...",
+    ".....0760nnnnnnnn0760...",
+    "......0rrrrrrrrrrrr0....",
+    "......0rrrrr00rrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......0rrrrl00lrrrr0....",
+    "......05555500555550....",
+    "......000000000000000...",
+    "........................",
+  ],
+  // кот
+  cat0: [
+    "................",
+    "..0.....0.......",
+    ".010...010......",
+    ".01100011.0.....",
+    ".0111111110.....",
+    ".01p1111p10.....",
+    ".0101111010.....",
+    ".0111661110.....",
+    "..01111110......",
+    "..011111110.....",
+    ".01111111110....",
+    ".01111111110.00.",
+    ".011111111100110",
+    ".01101110110.010",
+    "..00.000.00..00.",
+    "................",
+  ],
+  cat1: [
+    "................",
+    "..0.....0.......",
+    ".010...010......",
+    ".01100011.0.....",
+    ".0111111110.....",
+    ".01p1111110.....",
+    ".0100111000.....",
+    ".0111661110.....",
+    "..01111110......",
+    "..011111110..00.",
+    ".0111111111..010",
+    ".0111111111.0110",
+    ".01111111110110.",
+    ".01101110110....",
+    "..00.000.00.....",
+    "................",
+  ],
+  // предметы
+  key: [
+    "............",
+    "....0000....",
+    "...055550...",
+    "...05..50...",
+    "...055550...",
+    "....0440....",
+    "...000000...",
+    "..01111110..",
+    "..01313310..",
+    "..01111110..",
+    "..01311310..",
+    "...000000...",
+  ],
+  oil: [
+    "............",
+    ".....00.....",
+    "....0110....",
+    "....0000....",
+    "...0pppp00..",
+    "..0ppppp0p0.",
+    "..0p5pqq0p0.",
+    "..0pq55q0p0.",
+    "..0pq55q00..",
+    "..0pqqqq0...",
+    "..0ppppp0...",
+    "...00000....",
+  ],
+  coil: [
+    "............",
+    "...000000...",
+    "..03444430..",
+    "..03111130..",
+    "...011110...",
+    "...013110...",
+    "...011110...",
+    "...013110...",
+    "...011110...",
+    "....0qq0....",
+    "....0qp0....",
+    ".....00.....",
+  ],
+  lamp: [
+    "............",
+    "...000000...",
+    "..0ssssss0..",
+    ".0s500005s0.",
+    ".0s0....0s0.",
+    ".0s0.55.0s0.",
+    ".0s0.55.0s0.",
+    ".0s0....0s0.",
+    ".0s500005s0.",
+    "..0ssssss0..",
+    "...000000...",
+    "............",
+  ],
+  signal: [
+    "............",
+    "............",
+    "..00000000..",
+    ".0qqqqqqpp0.",
+    ".0qpqqqqqq0.",
+    ".0qqqqqqqq0.",
+    "..0qqqqqq0..",
+    "...000000...",
+    "....0220....",
+    "....0330....",
+    ".....00.....",
+    "............",
+  ],
+  m1: [
+    "......0000..",
+    ".....05m0...",
+    ".....0mm0...",
+    "....05m0....",
+    "....0mm0....",
+    "...05m0.....",
+    "...0mm0.....",
+    "..05m0......",
+    "..0mm0......",
+    ".05m0.......",
+    ".0000.......",
+    "............",
+  ],
+  m2: [
+    "......0000..",
+    ".....05l0...",
+    ".....0ll0...",
+    "....05l0....",
+    "....0ll0....",
+    "...05l0.....",
+    "...0ll0.....",
+    "..05l0......",
+    "..0ll0......",
+    ".05l0.......",
+    ".0000.......",
+    "............",
+  ],
+  m3: [
+    "......0000..",
+    ".....05n0...",
+    ".....0nn0...",
+    "....05n0....",
+    "....0nn0....",
+    "...05n0.....",
+    "...0nn0.....",
+    "..05n0......",
+    "..0nn0......",
+    ".05n0.......",
+    ".0000.......",
+    "............",
+  ],
+  // бонусы и препятствия заезда
+  gift: [
+    "...00..00...",
+    "..0pp00pp0..",
+    "..0p0pp0p0..",
+    ".0000pp0000.",
+    ".0nnnppnnn0.",
+    ".0nnnppnnn0.",
+    ".0pppppppp0.",
+    ".0onnppnno0.",
+    ".0onnppnno0.",
+    ".0oonppnoo0.",
+    ".0000000000.",
+    "............",
+  ],
+  cone: [
+    ".....00.....",
+    "....0qq0....",
+    "....0qq0....",
+    "...055550...",
+    "...0qqqq0...",
+    "..0qqqqqq0..",
+    "..05555550..",
+    ".0qqqqqqqq0.",
+    ".0qqqqqqqq0.",
+    "000000000000",
+    "0qqqqqqqqqq0",
+    "000000000000",
+  ],
+  pothole: [
+    "......................",
+    ".....000000000000....0",
+    "...0011111111111100..0",
+    "..0011122220001311000.",
+    ".00112222222200001100.",
+    ".01110222222000000110.",
+    ".01300000000000000010.",
+    ".00110000000000000130.",
+    "..001100000000000100..",
+    "..00011110000011100...",
+    ".0...000000000000.....",
+    "0.....................",
+  ],
+  camera: [
+    "..0000000000..",
+    ".03333333330..",
+    ".03444444430..",
+    ".0300000003n0.",
+    ".0301ss1030n0.",
+    ".0301s51030...",
+    ".0300000003...",
+    ".03333333330..",
+    "..0000000000..",
+    "......00......",
+    "......00......",
+    ".....0220.....",
+    "....02002.0...",
+    "...020..020...",
+    "..020....020..",
+    ".020......020.",
+    ".00........00.",
+    "..............",
+  ],
+  // окружение
+  tree: [
+    "................................",
+    "..........000000000000..........",
+    "........00ffffffffffff00........",
+    "......00ffffffffhhffffff00......",
+    ".....0ffffffffhhhhhhggffff0.....",
+    "....0fffggggffhhhhhhggggfff0....",
+    "...0ffghhhhggghhhhhhgggggfff0...",
+    "..0ffghhhhhhgghhhhhhggggggfff0..",
+    "..0fgghhhhhhgggghhggggggggfff0..",
+    ".0ffggghhhhgggggggggggggggffff0.",
+    ".0ffggggggggggggggggghhgggffff0.",
+    "0fffgggggghhhhgggggghhhhgffffff0",
+    "0ffffggggghhhhgggggghhhhfffffff0",
+    "0fffffgggghhhhggggggghhgggfffff0",
+    "0fffghhhhghhhhggggggggggggggfff0",
+    "0ffgghhhhggggggggggggggggggggff0",
+    "0ffggggggggggggggggggggggggggff0",
+    ".0fggggggggggggggggggggggggggf0.",
+    ".0fggggggggggggggggggggggggggf0.",
+    "..0fggggggggggggggggggggggggf0..",
+    "..0fffggggggggggggggggggggfff0..",
+    "...0ffffffffggggggggffffffff0...",
+    "....0ffffffffffffffffffffff0....",
+    ".....0ffffffffffffffffffff0.....",
+    "......00ffffffffffffffff00......",
+    "........00ffffffffffff00........",
+    "..........000abaaaa000..........",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "............0abaaaa0............",
+    "...........0aabaaaaa0...........",
+    "..........0aaaaaaaaaa0..........",
+    "...........0000000000...........",
+    "................................",
+  ],
+  bush: [
+    "....................",
+    "....................",
+    ".....0000000000.....",
+    "...00ffffffffff00...",
+    "..0fhhhhgghhhhggf0..",
+    ".0ghhhhhhghhhhgggg0.",
+    "0fgghhhhggggggggggf0",
+    "0fggggggggggggggggf0",
+    "0fggggggggggggggggf0",
+    "0fffggggggggggggfff0",
+    ".0ffffffffffffffff0.",
+    "..0ffffffffffffff0..",
+    "...00ffffffffff00...",
+    ".....0000000000.....",
+  ],
+  bench: [
+    "...00......................00...",
+    ".002200000000000000000000002200.",
+    "0bb22bbbbbbbbbbbbbbbbbbbbbb22bb0",
+    "0bb22bbbbbbbbbbbbbbbbbbbbbb22bb0",
+    "0aa22aaaaaaaaaaaaaaaaaaaaaa22aa0",
+    ".002200000000000000000000002200.",
+    "0bb22bbbbbbbbbbbbbbbbbbbbbb22bb0",
+    "0bb22bbbbbbbbbbbbbbbbbbbbbb22bb0",
+    "0aa22aaaaaaaaaaaaaaaaaaaaaa22aa0",
+    "00022000000000000000000000022000",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "00022000000000000000000000022000",
+    "..0220....................0220..",
+    "..0220....................0220..",
+    "..0220....................0220..",
+    "...00......................00...",
+  ],
+  garage: [
+    "..................000000000000..................",
+    ".............0000033333333333300000.............",
+    "..........0003333333333333333333333000..........",
+    "........00333333334444444444443333333300........",
+    ".......0323334444444444444444444444333320.......",
+    ".....00332344444444233332333344444444332300.....",
+    "....0333344444433332333323333233344444423330....",
+    "...033344444432333323333233332333324444443330...",
+    "..03334444433323333233332333323333233444443330..",
+    ".0332444443333233332333323333233332333444443230.",
+    ".0332444423333233332333323333233332333344443230.",
+    "033344444233332333323333233332333323333444442330",
+    "033344443233332333323333233332333323333244442330",
+    "033344443233332333323333233332333323333244442330",
+    "033344444233332333323333233332333323333444442330",
+    "033324423333333333333333333333333333333324432330",
+    "033324423333333333333333333333333333333324432330",
+    "033323422222222222222222222222222222222224332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323322222q22222222222222222222222222223332330",
+    "0333233233333a3333333333333333333333333323332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323322222222222222222222222222222222223332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323322222222222222204002222222222222223332330",
+    "033323323333333333333300003333333333333323332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323322222222222222222222222222222222223332330",
+    "03332332333333333333333333333333333q333323332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323322222222222222222222222222222222223332330",
+    "033323323a33333333333333333333333333333323332330",
+    "033323323333333333333333333333333333333323332330",
+    "033323322222222222222222222222222222222223332330",
+    "033323323333333333333333333333333333333323332330",
+    "022222222222222222222222222222222222222222222220",
+    ".0000000000000000000000000000000000000000000000.",
+    "................................................",
+  ],
+  garageOpen: [
+    "..................000000000000..................",
+    ".............0000033333333333300000.............",
+    "..........0003333333333333333333333000..........",
+    "........00333333334444444444443333333300........",
+    ".......0323334444444444444444444444333320.......",
+    ".....00332344444444233332333344444444332300.....",
+    "....0333344444433332333323333233344444423330....",
+    "...033344444432333323333233332333324444443330...",
+    "..03334444433323333233332333323333233444443330..",
+    ".0332444443333233332333323333233332333444443230.",
+    ".0332444423333233332333323333233332333344443230.",
+    "033344444233332333323333233332333323333444442330",
+    "033344443233332333323333233332333323333244442330",
+    "033344444444444444444444444444444444444444442330",
+    "033344444444444444444444444444444444444444442330",
+    "033324422222222222222222222222222222222224432330",
+    "033324400000000000000000000000000000000004432330",
+    "033323401111111111111111111111111111111104332330",
+    "033323301111111111111111111111111111111103332330",
+    "033323301111111111111111111111111111111103332330",
+    "0333233011131113111311111qqqq1111111111103332330",
+    "0333233011131113111311111qqqq11nnn11111103332330",
+    "0333233011131113111311111qqqq11nnn11111103332330",
+    "0333233011131113111311111qqqq11nnn11111103332330",
+    "033323301aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa103332330",
+    "033323301bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb103332330",
+    "033323301111111111111111111111111111111103332330",
+    "033323301111ppppp1111111111111111111111103332330",
+    "033323301111ppppp1114441111111111111111103332330",
+    "033323301111ppppp1114441111111111111111103332330",
+    "033323301111ppppp1114441111111111111111103332330",
+    "033323301aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa103332330",
+    "033323301bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb103332330",
+    "033323301111111111111111111111111111111103332330",
+    "033323301111111111111111111111111111111103332330",
+    "033323301111111111111111111111111111111103332330",
+    "033323300000000000000000000000000000000003332330",
+    "022222222222222222222222222222222222222222222220",
+    ".0000000000000000000000000000000000000000000000.",
+    "................................................",
+  ],
+  bin: [
+    "....................",
+    "00000000000000000000",
+    "33333333333333333333",
+    "22222222222222222222",
+    "22222222222222222222",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    "0gf00000000000000ff0",
+    "0gfggggggggggggggff0",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    "0gfffffffffffffffff0",
+    ".000000000000000000.",
+    "...030........030...",
+    "...000........000...",
+    "....................",
+  ],
+  post: [
+    "0000000000",
+    "2333333332",
+    "2222222222",
+    "2222222222",
+    "2pppppppp2",
+    "00pppppp00",
+    "..003200..",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "...0320...",
+    "..003200..",
+    ".02222220.",
+    ".02222220.",
+    ".02222220.",
+  ],
+  swing: [
+    ".......00000000000000000000000000.......",
+    "......0555555555555555555555555550......",
+    "......0nnnnnnnnnnnnnnnnnnnnnnnnnn0......",
+    "......0nnnnnnnnnnnnnnnnnnnnnnnnnn0......",
+    ".......00nn000030000000030000nn00.......",
+    ".......0nn0...030......030...0nn0.......",
+    ".......0nn0...030......030...0nn0.......",
+    ".......0nn0...030......030...0nn0.......",
+    ".......0nn0...030......030...0nn0.......",
+    ".......0nn0...030......030...0nn0.......",
+    "......0nn0....030......030....0nn0......",
+    "......0nn0....030......030....0nn0......",
+    "......0nn0....030......030....0nn0......",
+    "......0nn0....030......030....0nn0......",
+    "......0nn0....030......030....0nn0......",
+    ".....0nn0.....030......030.....0nn0.....",
+    ".....0nn0.....030......030.....0nn0.....",
+    ".....0nn0.....030......030.....0nn0.....",
+    ".....0nn0.....030......030.....0nn0.....",
+    ".....0nn0.....030......030.....0nn0.....",
+    ".....0nn0.....030......030.....0nn0.....",
+    "....0nn0......030......030......0nn0....",
+    "....0nn0......030......030......0nn0....",
+    "....0nn0......030......030......0nn0....",
+    "....0nn0.....00300000000300.....0nn0....",
+    "....0nn0....0bbbbbbbbbbbbbb0....0nn0....",
+    "...0nn0.....0bbbbbbbbbbbbbb0.....0nn0...",
+    "...0nn0.....0aaaaaaaaaaaaaa0.....0nn0...",
+    "...0nn0......00000000000000......0nn0...",
+    "...0nn0..........................0nn0...",
+    "...0nn0..........................0nn0...",
+    "..0nn0............................0nn0..",
+    "..0nn0............................0nn0..",
+    "..0nn0............................0nn0..",
+  ],
+  fence: [
+    "0g0.0g0.0g0.0g0.",
+    "0g000g000g000g00",
+    "fgfffgfffgfffgff",
+    "0g000g000g000g00",
+    "0g0.0g0.0g0.0g0.",
+    "0g0.0g0.0g0.0g0.",
+    "0g0.0g0.0g0.0g0.",
+    "0g000g000g000g00",
+    "fgfffgfffgfffgff",
+    "0g000g000g000g00",
+    "0g0.0g0.0g0.0g0.",
+    "0g0.0g0.0g0.0g0.",
+  ],
+  otherCar: [
+    ".............0555555555555555555550.............",
+    "............04eeeeeeeeeeeeeeeeeeee40............",
+    "...........04eeeeseeeeeeeeeeeeseeee40...........",
+    "...........04eeeseeeeeeeeeeeeeeseee40...........",
+    "..........04eeeeseeeeeeeeeeeeeeseeee40..........",
+    ".........04eeeeseeeeeeeeeeeeeeeeseeee40.........",
+    ".........04eeeeseeeeeeeeeeeeeeeeseeee40.........",
+    "........04eeeeseeeeeeeeeeeeeeeeeeseeee40........",
+    "0000...04eeeeeseeeeeeeeeeeeeeeeeeseeeee40...0000",
+    "55550..04eeeeeeeeeeeeeeeeeeeeeeeeeeeeee40..05555",
+    "55550.055555555555555555555555555555555550.05555",
+    "0000.05555555555555555555555555555555555550.0000",
+    "....0555555555555555555555555555555555555550....",
+    ".0005555555555555555555555555555555555555555000.",
+    "045555555555555555555555555555555555555555555540",
+    "045555445555555555555555555555555555555544555540",
+    "045544444455555555522222222225555555554444445540",
+    "045545555455555555500000000005555555554555545540",
+    "045545555455555555500000000005555555554555545540",
+    "045544444455555555500000000005555555554444445540",
+    "045555445555555555555555555555555555555544555540",
+    "045555555555555555555555555555555555555555555540",
+    "044444444444444444455555555554444444444444444440",
+    "045555555500000000055555555550000000005555555540",
+    "045555555500000000055555555550000000005555555540",
+    "045555555500000000000000000000000000005555555540",
+    ".000000000............................000000000.",
+    "..0000000..............................0000000..",
+    "..0000000..............................0000000..",
+    "..0000000..............................0000000..",
+    "..0000000..............................0000000..",
+    "................................................",
+  ],
+  otherCar2: [
+    ".............0nnnnnnnnnnnnnnnnnnnn0.............",
+    "............0oeeeeeeeeeeeeeeeeeeeeo0............",
+    "...........0oeeeeseeeeeeeeeeeeseeeeo0...........",
+    "...........0oeeeseeeeeeeeeeeeeeseeeo0...........",
+    "..........0oeeeeseeeeeeeeeeeeeeseeeeo0..........",
+    ".........0oeeeeseeeeeeeeeeeeeeeeseeeeo0.........",
+    ".........0oeeeeseeeeeeeeeeeeeeeeseeeeo0.........",
+    "........0oeeeeseeeeeeeeeeeeeeeeeeseeeeo0........",
+    "0000...0oeeeeeseeeeeeeeeeeeeeeeeeseeeeeo0...0000",
+    "nnnn0..0oeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeo0..0nnnn",
+    "nnnn0.0nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn0.0nnnn",
+    "0000.0nnn555nnnnnnnnnnnnnnnnnnnnnnnn555nnn0.0000",
+    "....0nnnnnnn555555nnnnnnnnnnnn555555nnnnnnn0....",
+    ".000nnnnnnnnnnnnnn555nnnnnn555nnnnnnnnnnnnnn000.",
+    "0onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno0",
+    "0onnnn44nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn44nnnno0",
+    "0onn444444nnnnnnnnn2222222222nnnnnnnnn444444nno0",
+    "0onn455554nnnnnnnnn0000000000nnnnnnnnn455554nno0",
+    "0onn455554nnnnnnnnn0000000000nnnnnnnnn455554nno0",
+    "0onn444444nnnnnnnnn0000000000nnnnnnnnn444444nno0",
+    "0onnnn44nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn44nnnno0",
+    "0onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno0",
+    "0oooooooooooooooooo5555555555oooooooooooooooooo0",
+    "0onnnnnnnn0000000005555555555000000000nnnnnnnno0",
+    "0onnnnnnnn0000000005555555555000000000nnnnnnnno0",
+    "0onnnnnnnn0000000000000000000000000000nnnnnnnno0",
+    ".000000000............................000000000.",
+    "..0000000..............................0000000..",
+    "..0000000..............................0000000..",
+    "..0000000..............................0000000..",
+    "..0000000..............................0000000..",
+    "................................................",
+  ],
+  // тайлы 16×16
+  t_grass: [
+    "fgggggggghgggfgf",
+    "gggggggggggggggg",
+    "ggggfggggggggggg",
+    "ggggggfgfgggghgg",
+    "ggghgggggggggggg",
+    "gghfgggggggggggg",
+    "ggggggggggggfggg",
+    "ggggggggfgghgggh",
+    "gggggggggggggggg",
+    "ggggghgggggggggg",
+    "ggghggggggghgggg",
+    "gggggggggghfgggg",
+    "gggggggggggggggf",
+    "ggggggghggggfggg",
+    "fggggghfgggggggf",
+    "gggggggggggggggg",
+  ],
+  t_grass2: [
+    "gggggggggggggggg",
+    "ggggggggfggggggg",
+    "gfgggggggggggggg",
+    "gggggggggggg5ggg",
+    "ggggggggggggfggg",
+    "hfggphgggghggggg",
+    "ggggfgggfggggggg",
+    "ggggggghgggggggg",
+    "gggggggggggggggg",
+    "gggggfgggggggggg",
+    "ggggggggggggggfg",
+    "fgfghggggggggggg",
+    "gggggggggcgggfgg",
+    "gggggggggfgghggg",
+    "gggggggggggfgggg",
+    "gggggggggggggggg",
+  ],
+  t_asph: [
+    "2232222222223222",
+    "2222222222222222",
+    "2222222222222222",
+    "2222222222212222",
+    "2122222322223212",
+    "2232222222222222",
+    "2222222322222221",
+    "2222222222222222",
+    "1222222222222223",
+    "2122222222222222",
+    "2222222222222222",
+    "2222222222222222",
+    "2222222222222121",
+    "2222222212222222",
+    "2222222222222222",
+    "2222222222232223",
+  ],
+  t_asph2: [
+    "2222221222222222",
+    "2222222223222222",
+    "2232222222222222",
+    "2212222222222222",
+    "2221222222222223",
+    "2222111212222222",
+    "2222221222222222",
+    "2222221222222222",
+    "2221221212222222",
+    "2222221321222222",
+    "2222221222222222",
+    "2222222122222222",
+    "3223222212222222",
+    "2222222221222222",
+    "2222222222222222",
+    "2222222222222222",
+  ],
+  t_walk: [
+    "4444444344444444",
+    "4444444544444444",
+    "4444444344444444",
+    "4444454344444444",
+    "4444444344444444",
+    "4444444344444444",
+    "4444444344444444",
+    "3333333333333333",
+    "4443444444444443",
+    "4443444444444443",
+    "4443444444444443",
+    "4443444454444443",
+    "4443444444444443",
+    "4443444444444443",
+    "5443444444444443",
+    "3333333333353333",
+  ],
+  t_sand: [
+    "iiiiiiiiiibiiiii",
+    "iii5iiiibiiiiiii",
+    "iiiiiiiibiiiiiii",
+    "iiiiiiiiiiiiii5i",
+    "biiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiii",
+    "iiibiiiiiiiiiii5",
+    "iiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiibii",
+    "iiiiii5iiiiiiiii",
+    "iiiiiiiiiiiiibii",
+    "iibiii5iiiiiiiib",
+    "iiiiiiiiiiiiiiii",
+    "iiiiiibiiiiiiiii",
+    "iiiiiiiiiiiiiiii",
+    "iibiiiiibiiiiiii",
+  ],
+};
+
+// =====================================================================
+//  ДВИЖОК
+// =====================================================================
+const VW = 240, VH = 320;
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
+ctx.imageSmoothingEnabled = false;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+const easeOut = (t) => 1 - (1 - t) * (1 - t);
+const fmtNum = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+
+// ---------- цвет машины из CONFIG ----------
+const CAR_COLORS = {
+  black: ['#0f121a', '#1f2634', '#4a5672'], white: ['#8e8c9a', '#d4d2dc', '#f6f6fa'],
+  silver: ['#545664', '#9497a6', '#d2d4de'], gray: ['#2b2d36', '#4c505c', '#848a9e'],
+  blue: ['#101840', '#22337a', '#4a64b8'], red: ['#4a0e14', '#9a1e26', '#e04a4a'],
+};
+const CAR_ALIASES = { 'чёрный': 'black', 'черный': 'black', 'белый': 'white', 'серебристый': 'silver', 'серебро': 'silver',
+  'серый': 'gray', 'grey': 'gray', 'синий': 'blue', 'красный': 'red' };
+function shade(hex, f) {
+  let r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+  if (f < 1) { r *= f; g *= f; b *= f; } else { const k = f - 1; r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+  const h = (v) => ('0' + Math.round(clamp(v, 0, 255)).toString(16)).slice(-2);
+  return '#' + h(r) + h(g) + h(b);
+}
+(function applyCarColor() {
+  let c = String(CONFIG.carColor || 'black').trim().toLowerCase();
+  c = CAR_ALIASES[c] || c;
+  let set = CAR_COLORS[c];
+  if (!set && /^#[0-9a-f]{6}$/.test(c)) set = [shade(c, 0.45), c, shade(c, 1.45)];
+  if (!set) set = CAR_COLORS.black;
+  PAL.t = set[0]; PAL.u = set[1]; PAL.v = set[2];
+})();
+const RGB = {};
+for (const k in PAL) RGB[k] = [1, 3, 5].map((i) => parseInt(PAL[k].substr(i, 2), 16));
+const COL = (ch) => PAL[ch];
+
+// ---------- запекание спрайтов в canvas ----------
+function bake(rows, opt) {
+  opt = opt || {};
+  const h = rows.length, w = rows[0].length;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); const img = g.createImageData(w, h); const d = img.data;
+  for (let y = 0; y < h; y++) {
+    const row = rows[y];
+    for (let x = 0; x < w; x++) {
+      let ch = row[opt.flip ? w - 1 - x : x];
+      if (ch === '.' || ch === undefined) continue;
+      if (opt.map && opt.map[ch]) ch = opt.map[ch];
+      if (opt.sil) ch = ch === '0' ? '0' : opt.sil;
+      const col = RGB[ch]; if (!col) continue;
+      const i = (y * w + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+function scaled(src, k) {
+  const c = document.createElement('canvas'); c.width = src.width * k; c.height = src.height * k;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, c.width, c.height); return c;
+}
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
+
+const IMG = {};
+for (const k in SPR) IMG[k] = bake(SPR[k]);
+IMG.sil = {};
+for (const k of ['key', 'oil', 'coil', 'lamp']) IMG.sil[k] = bake(SPR[k], { sil: '2' });
+
+// кадры Ашота: вниз/вверх собираются из частей, idle-2 — «вдох» (верх сдвинут на 1px), моргание
+const HERO = (function () {
+  const A = ASHOT;
+  const down = A.downLegs.map((l) => A.downHead.concat(A.downTorso, l));
+  const up = A.upLegs.map((l) => A.upHead.concat(A.upTorso, l));
+  const side = A.side.slice();
+  const blank = '.'.repeat(24);
+  const breath = (r) => [blank].concat(r.slice(0, 24), r.slice(25));
+  const blink = (r) => r.map((row, i) => (i === 9 ? row.replace(/c0c/g, 'ccc') : row));
+  const F = {
+    down: down.concat([breath(down[0]), blink(down[0])]),
+    up: up.concat([breath(up[0])]),
+    right: side.concat([breath(side[0])]),
+  };
+  const out = { rows: F };
+  out.down = F.down.map((r) => bake(r));
+  out.up = F.up.map((r) => bake(r));
+  out.right = F.right.map((r) => bake(r));
+  out.left = F.right.map((r) => bake(r, { flip: true }));
+  return out;
+})();
+
+// портреты для диалогов (голова 24×16)
+function portrait(rows, y0) { return bake(rows.slice(y0, y0 + 16)); }
+const PORTRAIT = {
+  ashot: portrait(HERO.rows.down[0], 0),
+  baba: portrait(SPR.baba0, 1), palych: portrait(SPR.palych0, 1), sosed: portrait(SPR.sosed0, 1),
+};
+PORTRAIT.cat = (function () { const [c, g] = makeCanvas(24, 16); g.drawImage(IMG.cat0, 4, 0); return c; })();
+PORTRAIT.idrive = (function () {
+  const [c, g] = makeCanvas(24, 16);
+  g.fillStyle = COL('e'); g.fillRect(0, 0, 24, 16); g.fillStyle = COL('l'); g.fillRect(1, 1, 22, 14);
+  g.fillStyle = COL('q'); g.fillRect(7, 5, 9, 5); g.fillRect(5, 6, 2, 3); g.fillRect(16, 6, 2, 3); g.fillRect(9, 3, 4, 2);
+  g.fillStyle = COL('l'); g.fillRect(9, 7, 4, 1);
+  g.fillStyle = COL('m'); g.fillRect(3, 12, 18, 1);
+  return c;
+})();
+
+// пиксельный дизеринг-фейд (байер 4×4)
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const FADE = [];
+for (let lv = 0; lv <= 16; lv++) {
+  const [c, g] = makeCanvas(4, 4); g.fillStyle = COL('0');
+  for (let i = 0; i < 16; i++) if (BAYER[i] < lv) g.fillRect(i % 4, (i / 4) | 0, 1, 1);
+  FADE.push(ctx.createPattern(c, 'repeat'));
+}
+const DITHER = {};
+function ditherPat(ch, density) { // 0..16
+  const key = ch + density; if (DITHER[key]) return DITHER[key];
+  const [c, g] = makeCanvas(4, 4); g.fillStyle = COL(ch);
+  for (let i = 0; i < 16; i++) if (BAYER[i] < density) g.fillRect(i % 4, (i / 4) | 0, 1, 1);
+  return (DITHER[key] = ctx.createPattern(c, 'repeat'));
+}
+// дизерный «свет»: эллипс заданной плотности
+function glowBlob(ch, rx, ry, dens) {
+  const w = rx * 2 + 1, h = ry * 2 + 1; const [c, g] = makeCanvas(w, h); g.fillStyle = COL(ch);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (x - rx) / rx, dy = (y - ry) / ry, d = dx * dx + dy * dy;
+    if (d > 1) continue;
+    const lv = Math.round(dens * (1 - d * 0.75));
+    if (BAYER[(y % 4) * 4 + (x % 4)] < lv) g.fillRect(x, y, 1, 1);
+  }
+  return c;
+}
+
+// пиксельный текст не используется — весь текст в HTML-оверлее
+
+// =====================================================================
+//  ЭКРАН И МАСШТАБ (только целые множители)
+// =====================================================================
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const screenEl = $('screen'), padEl = $('pad'), dpadEl = $('dpad'), abtnEl = $('abtn');
+let UNIT = 1, PAD_WANTED = false;
+function insets() {
+  const s = getComputedStyle($('sa'));
+  return { t: parseFloat(s.paddingTop) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0, r: parseFloat(s.paddingRight) || 0 };
+}
+function layout() {
+  const dpr = window.devicePixelRatio || 1;
+  const W = window.innerWidth, H = window.innerHeight, sa = insets();
+  const land = W > H * 1.05;
+  const aw = W - sa.l - sa.r - 8, ah = H - sa.t - sa.b - 8;
+  const fit = (w, h) => Math.max(1, Math.floor(Math.min(w * dpr / VW, h * dpr / VH) + 1e-6));
+  let s, padH = 0, compact = false;
+  if (IS_TOUCH && !land) {
+    padH = Math.round(clamp(H * 0.27, 150, 220));
+    s = fit(aw, ah - padH);
+    const s2 = fit(aw, ah - 104);
+    if (s2 > s) { s = s2; compact = true; }
+  } else s = fit(aw, ah);
+  UNIT = s / dpr;
+  const cw = VW * UNIT, ch = VH * UNIT;
+  const left = Math.round((W - cw) / 2 * dpr) / dpr;
+  let top;
+  if (IS_TOUCH && !land) top = Math.round((sa.t + 4) * dpr) / dpr;
+  else top = Math.round((H - ch) / 2 * dpr) / dpr;
+  const st = screenEl.style;
+  st.width = cw + 'px'; st.height = ch + 'px'; st.left = left + 'px'; st.top = top + 'px';
+  st.setProperty('--u', UNIT + 'px');
+  st.setProperty('--s', Math.max(1, Math.round(UNIT)) + 'px');
+  st.setProperty('--b', Math.max(1, Math.round(UNIT * 1.4)) + 'px');
+  st.setProperty('--fs', clamp(Math.round(UNIT * 8.4), 11, 21) + 'px');
+  // пульт
+  const showPad = IS_TOUCH && PAD_WANTED;
+  padEl.classList.toggle('hide', !showPad);
+  if (showPad) {
+    const regionTop = top + ch, regionH = H - sa.b - regionTop;
+    let ds, ab, dx, dy, ax, ay;
+    if (!land) {
+      const room = compact ? 128 : regionH;
+      ds = Math.round(clamp(Math.min(room * 0.8, W * 0.42), 104, 160));
+      ab = Math.round(ds * 0.52);
+      const cy = compact ? H - sa.b - 8 - ds / 2 : regionTop + regionH / 2 - 6;
+      dx = sa.l + 16; dy = cy - ds / 2;
+      ax = W - sa.r - 26 - ab; ay = cy - ab / 2 + 6;
+      padEl.style.opacity = compact ? '0.78' : '1';
+      $('padHint').style.top = (cy + ds / 2 + 2) + 'px';
+      $('padHint').textContent = compact ? '' : 'или просто тапай по экрану';
+    } else {
+      ds = Math.round(clamp(H * 0.38, 104, 150)); ab = Math.round(ds * 0.52);
+      dx = sa.l + 14; dy = H - sa.b - ds - 14; ax = W - sa.r - ab - 22; ay = H - sa.b - ab - 30;
+      padEl.style.opacity = (left > ds + 24) ? '1' : '0.75';
+      $('padHint').textContent = '';
+    }
+    Object.assign(dpadEl.style, { left: dx + 'px', top: dy + 'px', width: ds + 'px', height: ds + 'px' });
+    Object.assign(abtnEl.style, { left: ax + 'px', top: ay + 'px', width: ab + 'px', height: ab + 'px', fontSize: Math.round(ab * 0.36) + 'px' });
+  }
+  screenEl.classList.toggle('compact', compact);
+}
+function setPad(on) { PAD_WANTED = on; layout(); }
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+
+// =====================================================================
+//  ВВОД: клавиатура, пульт (touch events), тапы/свайпы по экрану
+// =====================================================================
+const Input = {
+  keys: { up: false, down: false, left: false, right: false, a: false },
+  pad: { up: false, down: false, left: false, right: false, a: false },
+  pressed: {},
+  press(k) { this.pressed[k] = true; },
+  isDown(k) { return this.keys[k] || this.pad[k]; },
+  dir() {
+    return { x: (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0), y: (this.isDown('down') ? 1 : 0) - (this.isDown('up') ? 1 : 0) };
+  },
+  endFrame() { this.pressed = {}; },
+  clear() { for (const k in this.keys) this.keys[k] = false; for (const k in this.pad) this.pad[k] = false; this.pressed = {}; },
+};
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  Space: 'a', Enter: 'a', NumpadEnter: 'a', KeyE: 'a', KeyZ: 'a', KeyX: 'a' };
+window.addEventListener('keydown', (e) => {
+  AU.unlock();
+  if (G.name === 'invite') return;
+  if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(); e.preventDefault(); return; }
+  if (e.code === 'KeyM') { toggleMute(); return; }
+  const k = KEYMAP[e.code]; if (!k) return;
+  const tag = e.target && e.target.tagName;
+  if ((tag === 'BUTTON' || tag === 'A') && k === 'a') return;
+  e.preventDefault();
+  if (!Input.keys[k]) Input.press(k);
+  Input.keys[k] = true;
+});
+window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) Input.keys[k] = false; });
+window.addEventListener('blur', () => Input.clear());
+
+let dpadId = null;
+function dpadAt(x, y) {
+  const r = dpadEl.getBoundingClientRect();
+  const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+  const P = Input.pad, was = { up: P.up, down: P.down, left: P.left, right: P.right };
+  P.up = P.down = P.left = P.right = false;
+  if (Math.hypot(dx, dy) > r.width * 0.1) {
+    if (Math.abs(dx) > Math.abs(dy)) { if (dx < 0) P.left = true; else P.right = true; }
+    else { if (dy < 0) P.up = true; else P.down = true; }
+  }
+  for (const k in was) if (P[k] && !was[k]) Input.press(k);
+  dpadEl.className = ['up', 'down', 'left', 'right'].filter((k) => P[k]).map((k) => 'on-' + k[0]).join(' ');
+}
+function dpadOff() { const P = Input.pad; P.up = P.down = P.left = P.right = false; dpadEl.className = ''; dpadId = null; }
+dpadEl.addEventListener('touchstart', (e) => { e.preventDefault(); AU.unlock(); const t = e.changedTouches[0]; dpadId = t.identifier; dpadAt(t.clientX, t.clientY); }, { passive: false });
+dpadEl.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === dpadId) dpadAt(t.clientX, t.clientY); }, { passive: false });
+const dpadEnd = (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === dpadId) dpadOff(); };
+dpadEl.addEventListener('touchend', dpadEnd, { passive: false });
+dpadEl.addEventListener('touchcancel', dpadEnd, { passive: false });
+abtnEl.addEventListener('touchstart', (e) => { e.preventDefault(); AU.unlock(); Input.pad.a = true; Input.press('a'); abtnEl.classList.add('on'); }, { passive: false });
+const aEnd = (e) => { e.preventDefault(); Input.pad.a = false; abtnEl.classList.remove('on'); };
+abtnEl.addEventListener('touchend', aEnd, { passive: false });
+abtnEl.addEventListener('touchcancel', aEnd, { passive: false });
+
+// тапы и свайпы по экрану
+let ptr = null;
+screenEl.addEventListener('pointerdown', (e) => {
+  AU.unlock();
+  if (e.target.closest('button,a,#pause,#hudBtns')) return;
+  e.preventDefault();
+  if (G.paused || G.fading) return;
+  ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, used: false };
+});
+screenEl.addEventListener('pointermove', (e) => {
+  if (!ptr || e.pointerId !== ptr.id || ptr.used) return;
+  const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+  if (Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy) * 1.2 && G.scene && G.scene.swipe) { ptr.used = true; G.scene.swipe(Math.sign(dx)); }
+});
+screenEl.addEventListener('pointerup', (e) => {
+  if (!ptr || e.pointerId !== ptr.id) return;
+  const p = ptr; ptr = null;
+  if (p.used || G.paused || G.fading) return;
+  if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 18) return;
+  const r = screenEl.getBoundingClientRect();
+  const lx = (e.clientX - r.left) / UNIT, ly = (e.clientY - r.top) / UNIT;
+  if (Dialog.active) { Dialog.tap(); return; }
+  if (G.scene && G.scene.tap) G.scene.tap(lx, ly);
+});
+screenEl.addEventListener('pointercancel', () => { ptr = null; });
+// iOS разрешает звук только по touchend/click
+document.addEventListener('touchend', () => AU.unlock(), { passive: true });
+document.addEventListener('click', () => AU.unlock());
+// запрет скролла/зума страницы (кроме прокрутки приглашения)
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('#invite')) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('dblclick', (e) => e.preventDefault());
+document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#invite')) e.preventDefault(); });
+
+// =====================================================================
+//  ЗВУК: Web Audio, оригинальная чиптюн-музыка и синтезированные эффекты
+// =====================================================================
+const AU = {
+  ctx: null, master: null, mus: null, fx: null, muted: false, noise: null, waves: {}, song: null, timer: null, want: null,
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try { this.ctx = new AC(); } catch (err) { return; }
+      const c = this.ctx;
+      this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.9; this.master.connect(c.destination);
+      this.mus = c.createGain(); this.mus.gain.value = 0.36; this.mus.connect(this.master);
+      this.fx = c.createGain(); this.fx.gain.value = 0.55; this.fx.connect(this.master);
+      const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      this.noise = nb;
+      const pulse = (duty) => {
+        const n = 40, re = new Float32Array(n), im = new Float32Array(n);
+        for (let k = 1; k < n; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+        return c.createPeriodicWave(re, im);
+      };
+      this.waves.p12 = pulse(0.125); this.waves.p25 = pulse(0.25); this.waves.p50 = pulse(0.5);
+      try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (err) { }
+      if (this.want) { const w = this.want; this.want = null; this.play(w); }
+      if (G.scene && G.scene.onAudio) G.scene.onAudio();
+    }
+    if (this.ctx.state === 'suspended') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+  },
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.02);
+    updateMuteUI();
+  },
+  // --- примитивы ---
+  tone(t, f, dur, opt) {
+    const c = this.ctx; if (!c) return; opt = opt || {};
+    const o = c.createOscillator(), g = c.createGain();
+    if (opt.wave && this.waves[opt.wave]) o.setPeriodicWave(this.waves[opt.wave]); else o.type = opt.type || 'square';
+    o.frequency.setValueAtTime(f, t);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t + dur);
+    const v = opt.vol || 0.2, a = opt.a || 0.004, r = opt.r || 0.05;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a);
+    g.gain.setValueAtTime(v * (opt.sus || 0.8), t + Math.max(a, dur - r));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + r);
+    o.connect(g); g.connect(opt.out || this.fx); o.start(t); o.stop(t + dur + r + 0.02);
+    return o;
+  },
+  noiseHit(t, dur, opt) {
+    const c = this.ctx; if (!c) return; opt = opt || {};
+    const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    const f = c.createBiquadFilter(); f.type = opt.ft || 'bandpass'; f.frequency.value = opt.f || 2000; f.Q.value = opt.q || 1;
+    if (opt.fto) f.frequency.exponentialRampToValueAtTime(opt.fto, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(opt.vol || 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(opt.out || this.fx); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  },
+  // --- эффекты ---
+  sfx(name) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.005, T = this.tone.bind(this), N = this.noiseHit.bind(this);
+    switch (name) {
+      case 'blip': T(t, 1320, 0.018, { wave: 'p25', vol: 0.05, r: 0.01 }); break;
+      case 'select': T(t, 660, 0.05, { wave: 'p25', vol: 0.12 }); T(t + 0.05, 990, 0.07, { wave: 'p25', vol: 0.12 }); break;
+      case 'pickup': [72, 76, 79, 84].forEach((m, i) => T(t + i * 0.055, midi(m), 0.06, { wave: 'p25', vol: 0.16 })); break;
+      case 'item': [67, 72, 76, 79, 84, 88].forEach((m, i) => T(t + i * 0.07, midi(m), i === 5 ? 0.3 : 0.07, { wave: 'p50', vol: 0.15 }));
+        [60, 64, 67].forEach((m, i) => T(t + 0.35, midi(m + i * 0), 0.3, { type: 'triangle', vol: 0.2 })); break;
+      case 'secret': [76, 81, 86, 93].forEach((m, i) => T(t + i * 0.06, midi(m), 0.09, { wave: 'p12', vol: 0.14 }));
+        T(t + 0.24, midi(98), 0.25, { wave: 'p12', vol: 0.08 }); break;
+      case 'bump': T(t, 140, 0.12, { type: 'triangle', to: 50, vol: 0.35 }); N(t, 0.12, { f: 400, vol: 0.25 }); break;
+      case 'hit': T(t, 110, 0.22, { type: 'sawtooth', to: 40, vol: 0.22 }); N(t, 0.25, { f: 700, fto: 150, vol: 0.4, ft: 'lowpass' }); break;
+      case 'flash': N(t, 0.08, { f: 5000, ft: 'highpass', vol: 0.3 }); T(t, 2400, 0.04, { wave: 'p12', vol: 0.12 }); T(t + 0.06, 1800, 0.25, { type: 'sine', vol: 0.06 }); break;
+      case 'tick': for (let i = 0; i < 4; i++) { N(t + i * 0.16, 0.025, { f: 3000, q: 4, vol: 0.4 }); } break;
+      case 'boing': T(t, 220, 0.12, { type: 'square', to: 880, vol: 0.12 }); T(t + 0.12, 880, 0.25, { type: 'triangle', to: 160, vol: 0.18 }); break;
+      case 'whoosh': N(t, 0.18, { f: 600, fto: 2400, q: 2, vol: 0.18 }); break;
+      case 'gift': [79, 83, 86].forEach((m, i) => T(t + i * 0.045, midi(m), 0.05, { wave: 'p25', vol: 0.12 })); break;
+      case 'door': N(t, 0.06, { f: 900, vol: 0.4, ft: 'lowpass' }); T(t, 90, 0.06, { type: 'triangle', vol: 0.3 }); break;
+      case 'honk': T(t, 392, 0.22, { type: 'square', vol: 0.11 }); T(t, 494, 0.22, { type: 'square', vol: 0.09 });
+        T(t + 0.28, 392, 0.4, { type: 'square', vol: 0.11 }); T(t + 0.28, 494, 0.4, { type: 'square', vol: 0.09 }); break;
+      case 'pop': N(t, 0.15, { f: 1800, q: 0.7, vol: 0.5 }); [84, 88, 91, 96, 100].forEach((m, i) => T(t + 0.05 + i * 0.04, midi(m), 0.05, { wave: 'p12', vol: 0.07 })); break;
+      case 'screech': N(t, 0.8, { f: 2600, fto: 1100, q: 6, vol: 0.14 }); break;
+      case 'crank': this.crank(t, false); break;
+      case 'crankok': this.crank(t, true); break;
+      case 'fanfare': [[60, 0], [64, 0.12], [67, 0.24], [72, 0.36], [67, 0.6], [72, 0.72]].forEach(([m, d], i) => {
+          T(t + d, midi(m + 12), i === 5 ? 0.6 : 0.1, { wave: 'p25', vol: 0.15 }); T(t + d, midi(m), i === 5 ? 0.6 : 0.1, { wave: 'p12', vol: 0.08 });
+        }); T(t + 0.72, midi(48), 0.6, { type: 'triangle', vol: 0.25 }); break;
+      case 'm5': [69, 74, 78, 81].forEach((m, i) => T(t + i * 0.08, midi(m), 0.1, { wave: 'p25', vol: 0.14 })); T(t + 0.32, midi(86), 0.4, { wave: 'p25', vol: 0.12 }); break;
+    }
+  },
+  crank(t, ok) { // стартер: «чих-чих-чих»
+    for (let i = 0; i < 5; i++) {
+      this.noiseHit(t + i * 0.13, 0.09, { f: 900 + i * 40, q: 1.5, vol: 0.3, ft: 'bandpass' });
+      this.tone(t + i * 0.13, 55, 0.08, { type: 'sawtooth', to: 38, vol: 0.12 });
+    }
+    if (!ok) this.noiseHit(t + 0.7, 0.35, { f: 2500, fto: 400, q: 0.6, vol: 0.12 });
+  },
+  roar(v10) { // рык мотора при запуске; V10 — выше и злее
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const c = this.ctx, t = c.currentTime + 0.02;
+    const out = c.createGain(); out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.55, t + 0.08); out.gain.setValueAtTime(0.5, t + 1.5); out.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+    lp.frequency.setValueAtTime(260, t); lp.frequency.linearRampToValueAtTime(v10 ? 3800 : 1500, t + 0.32); lp.frequency.linearRampToValueAtTime(v10 ? 1500 : 650, t + 1.3);
+    const ws = c.createWaveShaper(); ws.curve = distCurve(v10 ? 30 : 16);
+    const base = v10 ? 68 : 44, peak = v10 ? 270 : 150, idle = v10 ? 96 : 60;
+    const parts = v10 ? [[1, 'sawtooth', 0.35], [1.5, 'sawtooth', 0.25], [2, 'square', 0.12], [2.5, 'sawtooth', 0.12]] : [[1, 'sawtooth', 0.45], [0.5, 'square', 0.25], [2, 'sawtooth', 0.15]];
+    for (const [m, type, v] of parts) {
+      const o = c.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(base * m, t); o.frequency.exponentialRampToValueAtTime(peak * m, t + 0.34);
+      o.frequency.exponentialRampToValueAtTime(idle * m * 1.4, t + 0.7); o.frequency.exponentialRampToValueAtTime(idle * m, t + 1.5);
+      const g = c.createGain(); g.gain.value = v; o.connect(g); g.connect(ws); o.start(t); o.stop(t + 2.7);
+    }
+    ws.connect(lp); lp.connect(out); out.connect(this.fx);
+    this.noiseHit(t, 0.5, { f: 300, q: 0.8, vol: 0.25, ft: 'lowpass' });
+  },
+  // непрерывный мотор в заезде
+  eng: null,
+  engineStart(v10) {
+    if (!this.ctx || this.eng) return;
+    const c = this.ctx, t = c.currentTime;
+    const out = c.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(v10 ? 0.16 : 0.13, t + 0.4);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = v10 ? 1800 : 700; lp.Q.value = 3;
+    const ws = c.createWaveShaper(); ws.curve = distCurve(v10 ? 20 : 10);
+    const parts = v10 ? [[1, 'sawtooth', 0.4], [1.5, 'sawtooth', 0.25], [2.5, 'square', 0.08]] : [[1, 'sawtooth', 0.45], [0.5, 'square', 0.3]];
+    const oscs = parts.map(([m, type, v]) => {
+      const o = c.createOscillator(); o.type = type; const g = c.createGain(); g.gain.value = v;
+      o.connect(g); g.connect(ws); o.start(t); return [o, m];
+    });
+    ws.connect(lp); lp.connect(out); out.connect(this.fx);
+    this.eng = { out, lp, oscs, v10 };
+    this.engineSet(0.5);
+  },
+  engineSet(x) {
+    if (!this.eng) return;
+    const e = this.eng, t = this.ctx.currentTime;
+    const f = e.v10 ? 92 + x * 120 : 52 + x * 60;
+    for (const [o, m] of e.oscs) o.frequency.setTargetAtTime(f * m, t, 0.08);
+    e.lp.frequency.setTargetAtTime((e.v10 ? 1200 : 500) + x * (e.v10 ? 2200 : 700), t, 0.1);
+  },
+  engineStop() {
+    if (!this.eng) return;
+    const e = this.eng, t = this.ctx.currentTime; this.eng = null;
+    e.out.gain.setTargetAtTime(0.0001, t, 0.15);
+    for (const [o] of e.oscs) o.stop(t + 0.8);
+  },
+  // --- музыка ---
+  play(name) {
+    if (!this.ctx) { this.want = name; return; }
+    if (this.song && this.song.name === name) return;
+    this.stop();
+    this.song = compileSong(name); this.song.step = 0; this.song.next = this.ctx.currentTime + 0.08;
+    this.timer = setInterval(() => this.schedule(), 25);
+  },
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; this.song = null; this.want = null; },
+  duck(on) { if (this.mus) this.mus.gain.setTargetAtTime(on ? 0.08 : 0.36, this.ctx.currentTime, 0.1); },
+  schedule() {
+    const s = this.song; if (!s || !this.ctx || this.ctx.state !== 'running') return;
+    if (s.next < this.ctx.currentTime - 0.05) s.next = this.ctx.currentTime + 0.05;
+    while (s.next < this.ctx.currentTime + 0.14) {
+      const ev = s.steps[s.step];
+      for (const e of ev) this.voice(e, s.next, s.dt);
+      s.next += s.dt; s.step = (s.step + 1) % s.steps.length;
+    }
+  },
+  voice(e, t, dt) {
+    const out = this.mus;
+    if (e.ch === 'lead') this.tone(t, midi(e.n), e.len * dt * 0.92, { wave: 'p25', vol: 0.15, r: 0.03, sus: 0.7, out });
+    else if (e.ch === 'echo') this.tone(t, midi(e.n), e.len * dt * 0.8, { wave: 'p12', vol: 0.05, r: 0.03, out });
+    else if (e.ch === 'arp') this.tone(t, midi(e.n), dt * 0.9, { wave: 'p12', vol: 0.06, r: 0.02, sus: 0.5, out });
+    else if (e.ch === 'bass') this.tone(t, midi(e.n), e.len * dt * 0.9, { type: 'triangle', vol: 0.28, r: 0.02, out });
+    else if (e.ch === 'k') { this.tone(t, 150, 0.09, { type: 'sine', to: 40, vol: 0.5, r: 0.03, out }); }
+    else if (e.ch === 's') { this.noiseHit(t, 0.12, { f: 1800, q: 0.8, vol: 0.22, out }); this.tone(t, 220, 0.05, { type: 'triangle', to: 120, vol: 0.12, out }); }
+    else if (e.ch === 'h') { this.noiseHit(t, 0.035, { f: 8000, ft: 'highpass', vol: 0.08, out }); }
+  },
+};
+function midi(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function distCurve(k) {
+  const n = 1024, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+  return c;
+}
+// Оригинальные мелодии (написаны для этой игры). Токен = 1/16, «-» тянет ноту, «.» пауза.
+const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function nm(tok) { const m = /^([A-G])(#?)(\d)$/.exec(tok); return m ? (parseInt(m[3]) + 1) * 12 + NOTE[m[1]] + (m[2] ? 1 : 0) : null; }
+const CHORDS = { C: [48, 52, 55], Am: [45, 48, 52], F: [41, 45, 48], G: [43, 47, 50], Em: [40, 43, 47], Dm: [38, 41, 45] };
+const SONGS = {
+  theme: { bpm: 124, chords: ['C', 'Am', 'F', 'G', 'C', 'Em', 'F', 'G'], bassStyle: 0, drums: 'k . h . s . h . k . h k s . h .',
+    lead: 'E5 - G5 - C6 - . G5 A5 - G5 - E5 - . . | C6 - B5 - A5 - . E5 A5 - C6 - B5 - A5 - | F5 - A5 - C6 - . A5 C6 - D6 - C6 - A5 - | B5 - - - G5 - . D5 G5 - A5 - B5 - D6 - | ' +
+          'E6 - - - D6 - C6 - G5 - . E5 G5 - C6 - | B5 - - - G5 - E5 - . . G5 - B5 - E6 - | D6 - C6 - A5 - F5 - A5 - C6 - F6 - E6 - | D6 - - - B5 - G5 - A5 - B5 - D6 - - -' },
+  race: { bpm: 152, chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G'], bassStyle: 1, drums: 'k . h . s . h k k . h . s . h h',
+    lead: 'A5 - A5 - C6 - A5 - E6 - D6 - C6 - B5 - | C6 - A5 - F5 - A5 - C6 - - - D6 - C6 - | E6 - E6 - G6 - E6 - D6 - C6 - D6 - E6 - | D6 - B5 - G5 - B5 - D6 - - - . . G5 - | ' +
+          'A5 - C6 - E6 - A6 - G6 - E6 - C6 - E6 - | F6 - - - E6 - C6 - A5 - C6 - F6 - E6 - | G6 - E6 - C6 - E6 - G6 - - - A6 - G6 - | D6 - - - B5 - D6 - G6 - - - . . . .' },
+};
+function compileSong(name) {
+  const S = SONGS[name], bars = S.chords.length, len = bars * 16;
+  const steps = Array.from({ length: len }, () => []);
+  const toks = S.lead.replace(/\|/g, ' ').trim().split(/\s+/);
+  for (let i = 0; i < toks.length && i < len; i++) {
+    const n = nm(toks[i]); if (n === null) continue;
+    let l = 1; while (i + l < toks.length && toks[i + l] === '-') l++;
+    steps[i].push({ ch: 'lead', n, len: l });
+    if (i + 3 < len) steps[i + 3].push({ ch: 'echo', n, len: Math.max(1, l - 1) });
+  }
+  const dr = S.drums.split(/\s+/);
+  for (let b = 0; b < bars; b++) {
+    const ch = CHORDS[S.chords[b]], r = ch[0];
+    for (let k = 0; k < 16; k++) {
+      const st = steps[b * 16 + k];
+      const d = dr[k]; if (d && d !== '.') for (const x of d) st.push({ ch: x });
+      if (S.bassStyle === 0) {
+        const pat = [r, 0, -1, r, r + 7, 0, r + 12, 0, r, 0, -1, r, r + 7, 0, r + 12, 0][k];
+        if (pat > 0) st.push({ ch: 'bass', n: pat - 12, len: pat === r + 12 ? 2 : 1 });
+      } else {
+        const pat = [r, -1, r, -1, r + 12, -1, r, -1, r, -1, r, -1, r + 12, -1, r + 7, -1][k];
+        if (pat > 0) st.push({ ch: 'bass', n: pat - 12, len: 1 });
+      }
+      if (k % 2 === 0) st.push({ ch: 'arp', n: ch[[0, 1, 2, 1][(k / 2) % 4]] + 24 });
+    }
+  }
+  return { name, steps, dt: 60 / S.bpm / 4 };
+}
+function updateMuteUI() {
+  $('btnMute').innerHTML = AU.muted
+    ? '<svg viewBox="0 0 8 8"><rect x="0" y="3" width="2" height="2" fill="#eceaf2"/><rect x="2" y="2" width="1" height="4" fill="#eceaf2"/><rect x="3" y="1" width="1" height="6" fill="#eceaf2"/><rect x="5" y="2" width="1" height="1" fill="#e43a3e"/><rect x="7" y="2" width="1" height="1" fill="#e43a3e"/><rect x="6" y="3" width="1" height="2" fill="#e43a3e"/><rect x="5" y="5" width="1" height="1" fill="#e43a3e"/><rect x="7" y="5" width="1" height="1" fill="#e43a3e"/></svg>'
+    : '<svg viewBox="0 0 8 8"><rect x="0" y="3" width="2" height="2" fill="#eceaf2"/><rect x="2" y="2" width="1" height="4" fill="#eceaf2"/><rect x="3" y="1" width="1" height="6" fill="#eceaf2"/><rect x="5" y="3" width="1" height="2" fill="#4fc3f7"/><rect x="6" y="1" width="1" height="1" fill="#4fc3f7"/><rect x="7" y="2" width="1" height="4" fill="#4fc3f7"/><rect x="6" y="6" width="1" height="1" fill="#4fc3f7"/></svg>';
+  $('pMute').textContent = 'Звук: ' + (AU.muted ? 'выкл' : 'вкл');
+}
+function toggleMute() { AU.unlock(); AU.setMuted(!AU.muted); AU.sfx('select'); }
+
+// =====================================================================
+//  HTML-ОВЕРЛЕЙ: диалоги, тосты, всплывающие подписи
+// =====================================================================
+const UI = {
+  show(id, on) { $(id).classList.toggle('hide', on === false); },
+  float(text, x, y, color) {
+    const el = document.createElement('div'); el.className = 'fl sh'; el.textContent = text;
+    el.style.left = Math.round(x * UNIT) + 'px'; el.style.top = Math.round(y * UNIT) + 'px';
+    if (color) el.style.color = color;
+    $('floats').appendChild(el); setTimeout(() => el.remove(), 1350);
+  },
+  toastT: 0,
+  toast(text, spr, dur) {
+    const el = $('toast'), c = el.querySelector('canvas'), g = c.getContext('2d');
+    g.clearRect(0, 0, 12, 12); c.style.display = spr ? '' : 'none';
+    if (spr) g.drawImage(IMG[spr], 0, 0);
+    el.querySelector('span').textContent = text;
+    el.classList.remove('hide'); this.toastT = dur || 2.4;
+  },
+  capT: 0,
+  caption(html, dur) { const el = $('caption'); el.innerHTML = html; el.classList.remove('hide'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; this.capT = dur || 1.6; },
+  update(dt) {
+    if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) $('toast').classList.add('hide'); }
+    if (this.capT > 0) { this.capT -= dt; if (this.capT <= 0) $('caption').classList.add('hide'); }
+  },
+  clearAll() { $('floats').innerHTML = ''; $('signs').innerHTML = ''; $('toast').classList.add('hide'); $('caption').classList.add('hide'); this.toastT = this.capT = 0; },
+};
+
+const Dialog = {
+  active: false, lines: [], i: 0, shown: 0, full: '', done: null, blipT: 0,
+  open(lines, done) {
+    this.lines = lines; this.i = 0; this.done = done || null; this.active = true;
+    $('dialog').classList.remove('hide'); this.show(); AU.sfx('select');
+  },
+  show() {
+    const L = this.lines[this.i];
+    const box = $('dialog'); box.classList.toggle('idrive', L.who === 'iDrive');
+    $('dlgName').textContent = L.who === 'iDrive' ? 'iDrive' : L.who.toUpperCase();
+    const pc = $('dlgPic'), g = pc.getContext('2d'); g.clearRect(0, 0, 24, 16);
+    g.drawImage(PORTRAIT[L.pic] || PORTRAIT.ashot, 0, 0);
+    this.full = L.text; this.shown = 0; $('dlgText').textContent = ''; $('dlgNext').style.visibility = 'hidden';
+  },
+  update(dt) {
+    if (!this.active) return;
+    if (this.shown < this.full.length) {
+      const before = Math.floor(this.shown);
+      this.shown = Math.min(this.full.length, this.shown + dt * 52);
+      const now = Math.floor(this.shown);
+      if (now !== before) { $('dlgText').textContent = this.full.slice(0, now); this.blipT -= now - before; if (this.blipT <= 0) { AU.sfx('blip'); this.blipT = 3; } }
+      if (this.shown >= this.full.length) $('dlgNext').style.visibility = '';
+    }
+    if (Input.pressed.a) this.tap();
+  },
+  tap() {
+    if (!this.active) return;
+    if (this.shown < this.full.length) { this.shown = this.full.length; $('dlgText').textContent = this.full; $('dlgNext').style.visibility = ''; return; }
+    this.i++;
+    if (this.i < this.lines.length) { this.show(); AU.sfx('blip'); return; }
+    this.close();
+  },
+  close() {
+    this.active = false; $('dialog').classList.add('hide');
+    Input.pressed = {};
+    const d = this.done; this.done = null; if (d) d();
+  },
+};
+
+// =====================================================================
+//  ИГРОВОЕ СОСТОЯНИЕ, СЦЕНЫ, ПЕРЕХОДЫ, ПАУЗА
+// =====================================================================
+const G = {
+  scene: null, name: '', t: 0, paused: false, fading: false, fade: 0, fadeDir: 0, next: null,
+  inv: {}, secrets: [false, false, false], stats: {},
+};
+function resetRun() {
+  G.inv = { key: false, oil: false, coil: false, lamp: false };
+  G.secrets = [false, false, false];
+  G.stats = { t0: performance.now(), t1: 0, hits: 0, gifts: 0, oil: 0, lanes: 0, errors: 4, skipped: false };
+}
+const SCENES = {};
+function go(name) {
+  if (G.fading) return;
+  G.fading = true; G.fadeDir = 1; G.next = name;
+}
+function switchScene(name) {
+  if (G.scene && G.scene.exit) G.scene.exit();
+  UI.clearAll(); Dialog.active = false; $('dialog').classList.add('hide');
+  G.name = name; G.scene = SCENES[name]; Input.clear();
+  G.scene.enter();
+}
+function updateFade(dt) {
+  if (!G.fading) return;
+  G.fade += G.fadeDir * dt * 4.2;
+  if (G.fadeDir > 0 && G.fade >= 1) { G.fade = 1; switchScene(G.next); G.fadeDir = -1; }
+  else if (G.fadeDir < 0 && G.fade <= 0) { G.fade = 0; G.fading = false; }
+}
+function drawFade() {
+  if (G.fade <= 0) return;
+  ctx.fillStyle = FADE[clamp(Math.round(G.fade * 16), 0, 16)]; ctx.fillRect(0, 0, VW, VH);
+}
+function canPause() { return G.name === 'yard' || G.name === 'race'; }
+function togglePause(force) {
+  const on = force !== undefined ? force : !G.paused;
+  if (on && !canPause()) return;
+  G.paused = on; $('pause').classList.toggle('hide', !on);
+  if (AU.ctx) AU.duck(on);
+  if (AU.eng) AU.eng.out.gain.setTargetAtTime(on ? 0.0001 : (AU.eng.v10 ? 0.16 : 0.13), AU.ctx.currentTime, 0.05);
+  if (on) { Input.clear(); dpadOff(); }
+  AU.sfx('select');
+}
+$('btnPause').addEventListener('click', () => togglePause());
+$('btnMute').addEventListener('click', toggleMute);
+$('pResume').addEventListener('click', () => togglePause(false));
+$('pMute').addEventListener('click', toggleMute);
+$('pSkip').addEventListener('click', () => { G.stats.skipped = true; togglePause(false); AU.engineStop(); go('invite'); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (canPause() && !G.paused) togglePause(true); if (AU.ctx) { const r = AU.ctx.suspend(); if (r && r.catch) r.catch(() => {}); } }
+  else if (AU.ctx) { const r = AU.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+});
+
+
+// =====================================================================
+//  ОБЩЕЕ ДЛЯ СЦЕН
+// =====================================================================
+const ORDER = ['key', 'oil', 'coil', 'lamp'];
+const ACC = { key: 'ключ', oil: 'масло', coil: 'катушку', lamp: 'лампу' };
+const GEN = { key: 'ключа', oil: 'масла', coil: 'катушки', lamp: 'лампы' };
+const IS_BLACK = /^(black|чёрный|черный)$/i.test(String(CONFIG.carColor).trim());
+function drawPlate(g, x, y, k) { // номер из CONFIG.plate на морде E60 (k — масштаб спрайта)
+  if (!CONFIG.plate) return;
+  g.fillStyle = COL('0'); g.fillRect(x + 24 * k, y + 27 * k, 16 * k, 6 * k);
+  g.fillStyle = COL('5'); g.fillRect(x + 25 * k, y + 28 * k, 14 * k, 4 * k);
+  g.fillStyle = COL('2'); for (const i of [28, 30, 32, 34, 36]) g.fillRect(x + i * k, y + 29 * k, k, 2 * k);
+  g.fillStyle = COL('l'); g.fillRect(x + 26 * k, y + 29 * k, k, 2 * k);
+}
+function hudButtons(pause, mute) {
+  $('hudBtns').classList.toggle('hide', !(pause || mute));
+  $('btnPause').style.display = pause ? '' : 'none';
+  $('btnMute').style.display = mute ? '' : 'none';
+}
+function shadow(x, y, w) { // дизерная тень под ногами
+  ctx.fillStyle = ditherPat('0', 9);
+  ctx.fillRect(Math.round(x - w / 2) + 1, Math.round(y - 1), w - 2, 3);
+  ctx.fillRect(Math.round(x - w / 2), Math.round(y), w, 1);
+}
+const RINGS = bake(SPR.carFrontLit.map((r, y) => (y >= 18 && y <= 26) ? r.replace(/[^5s]/g, '.') : '.'.repeat(r.length)));
+const RINGS2 = scaled(RINGS, 2);
+const GLOW = { ring: glowBlob('s', 8, 5, 6), ringBig: glowBlob('s', 12, 8, 5), tail: glowBlob('n', 6, 4, 8), lamp: glowBlob('p', 22, 9, 5), tiny: glowBlob('s', 4, 3, 10) };
+// конфетти
+function confettiBurst(list, n, x, y, spread) {
+  const cols = ['m', 'l', 'n', 'p', 'c', 'h', '5', 'q'];
+  for (let i = 0; i < n; i++) {
+    const a = rnd(-Math.PI, 0), v = rnd(60, 220);
+    list.push({ x: x + rnd(-spread, spread), y, vx: Math.cos(a) * v * 0.7, vy: Math.sin(a) * v - 40, c: pick(cols), t: rnd(0, 6), life: rnd(2.5, 5) });
+  }
+}
+function confettiUpdate(list, dt, H) {
+  for (const p of list) { p.vy += 140 * dt; p.vx *= (1 - 1.5 * dt); p.vy = Math.min(p.vy, 55); p.x += (p.vx + Math.sin(p.t * 3) * 14) * dt; p.y += p.vy * dt; p.t += dt; p.life -= dt; }
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].life <= 0 || list[i].y > H + 4) list.splice(i, 1);
+}
+function confettiDraw(g, list) {
+  for (const p of list) { g.fillStyle = COL(p.c); const f = (p.t * 8 | 0) % 3; g.fillRect(Math.round(p.x), Math.round(p.y), f === 1 ? 1 : 2, f === 2 ? 1 : 2); }
+}
+
+// =====================================================================
+//  ТИТУЛ
+// =====================================================================
+function makeTitleBG() {
+  const [c, g] = makeCanvas(VW, VH);
+  const bands = [['0', 0], ['e', 26], ['l', 70], ['r', 120], ['c', 160], ['q', 196], ['p', 222]];
+  for (let i = 0; i < bands.length; i++) {
+    const [ch, y0] = bands[i], y1 = i + 1 < bands.length ? bands[i + 1][1] : 240;
+    g.fillStyle = COL(ch); g.fillRect(0, y0, VW, y1 - y0);
+    if (i + 1 < bands.length) { g.fillStyle = ditherPat(bands[i + 1][0], 8); g.fillRect(0, y1 - 6, VW, 4); g.fillStyle = ditherPat(bands[i + 1][0], 4); g.fillRect(0, y1 - 10, VW, 4); }
+  }
+  g.fillStyle = COL('5');
+  for (let i = 0; i < 46; i++) g.fillRect((Math.random() * VW) | 0, (Math.random() * 110) | 0, 1, 1);
+  // закатное солнце с полосками
+  for (let y = -34; y <= 0; y++) {
+    const w = Math.round(Math.sqrt(34 * 34 - y * y));
+    if ((y > -12 && (y + 40) % 5 === 0) || (y > -22 && (y + 40) % 7 === 0)) continue;
+    g.fillStyle = COL(y < -20 ? 'p' : y < -9 ? 'q' : 'n'); g.fillRect(164 - w, 214 + y, w * 2, 1);
+  }
+  // панельки силуэтами
+  let x = -6;
+  while (x < VW) {
+    const w = 26 + ((Math.random() * 30) | 0), h = 34 + ((Math.random() * 56) | 0), top = 232 - h;
+    g.fillStyle = COL('1'); g.fillRect(x, top, w, h);
+    g.fillStyle = COL('e'); g.fillRect(x, top, w, 1);
+    for (let yy = top + 4; yy < 226; yy += 6) for (let xx = x + 3; xx < x + w - 3; xx += 5) {
+      const r = Math.random(); if (r < 0.32) { g.fillStyle = COL(r < 0.1 ? 'q' : 'p'); g.fillRect(xx, yy, 2, 3); }
+    }
+    x += w + 2;
+  }
+  g.fillStyle = COL('2'); g.fillRect(0, 232, VW, VH - 232);
+  g.fillStyle = COL('4'); g.fillRect(0, 232, VW, 2); g.fillStyle = COL('3'); g.fillRect(0, 234, VW, 1);
+  for (let i = 0; i < 260; i++) { g.fillStyle = COL(Math.random() < 0.5 ? '1' : '3'); g.fillRect((Math.random() * VW) | 0, 236 + ((Math.random() * 84) | 0), 1, 1); }
+  return c;
+}
+const Title = {
+  enter() {
+    this.t = 0; this.bg = this.bg || makeTitleBG();
+    this.hero = this.hero || [scaled(HERO.down[0], 6), scaled(HERO.down[3], 6), scaled(HERO.down[4], 6)];
+    this.car = this.car || scaled(IMG.carFrontLit, 2);
+    UI.show('title'); setPad(true); hudButtons(false, true);
+    $('tHint').textContent = AU.ctx ? '♪ звук включён' : 'тапни — включится звук';
+    if (AU.ctx) AU.play('theme');
+  },
+  exit() { UI.show('title', false); },
+  onAudio() { AU.play('theme'); $('tHint').textContent = '♪ звук включён'; },
+  update(dt) { this.t += dt; if (Input.pressed.a && !G.fading) startGame(); },
+  draw() {
+    ctx.drawImage(this.bg, 0, 0);
+    const t = this.t;
+    // машина и свечение глазков
+    const cx = 108, cy = 200;
+    shadow(cx + 64, cy + 75, 120);
+    ctx.drawImage(this.car, cx, cy); drawPlate(ctx, cx, cy, 2);
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3);
+    const gl = pulse > 0.4 ? GLOW.ringBig : GLOW.ring;
+    for (const [rx, ry] of [[17, 45], [32, 46], [95, 46], [111, 45]]) ctx.drawImage(gl, cx + rx - (gl.width >> 1), cy + ry - (gl.height >> 1));
+    ctx.drawImage(RINGS2, cx, cy);
+    // Ашот ×6
+    const fr = (t % 3.2) > 3.05 ? 2 : ((t * 1.6) | 0) % 2;
+    shadow(56, 271, 84);
+    ctx.drawImage(this.hero[fr], -16, 80);
+    // искорки
+    for (let i = 0; i < 5; i++) {
+      const a = (t * 0.7 + i * 1.7) % 1; if (a > 0.5) continue;
+      ctx.fillStyle = COL(i % 2 ? '5' : 'p');
+      const sx = (40 + i * 47) % 230, sy = 110 + ((i * 37) % 70);
+      ctx.fillRect(sx, sy - 2, 1, 5); ctx.fillRect(sx - 2, sy, 5, 1);
+    }
+  },
+  tap() { },
+};
+function startGame() {
+  AU.unlock(); AU.sfx('select'); resetRun(); go('yard');
+}
+$('startBtn').addEventListener('click', (e) => { e.stopPropagation(); if (!G.fading && G.name === 'title') startGame(); });
+
+// =====================================================================
+//  ДВОР
+// =====================================================================
+const MAPW = 480, MAPH = 480;
+function makeYardGround() {
+  const [c, g] = makeCanvas(MAPW, MAPH);
+  const T = (n, x, y) => g.drawImage(IMG['t_' + n], x, y);
+  const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+  for (let y = 0; y < MAPH; y += 16) for (let x = 0; x < MAPW; x += 16) T(hash(x, y) % 6 === 0 ? 'grass2' : 'grass', x, y);
+  const asph = (x0, y0, x1, y1) => { for (let y = y0; y < y1; y += 16) for (let x = x0; x < x1; x += 16) T(hash(x, y) % 7 === 0 ? 'asph2' : 'asph', x, y); };
+  asph(0, 128, 480, 160); asph(128, 160, 352, 256); asph(352, 160, 480, 240); asph(208, 256, 272, 480);
+  g.fillStyle = COL('3');
+  g.fillRect(0, 160, 128, 1); g.fillRect(127, 160, 1, 96); g.fillRect(128, 256, 80, 1); g.fillRect(207, 256, 1, 224);
+  g.fillRect(272, 256, 80, 1); g.fillRect(272, 256, 1, 224); g.fillRect(352, 240, 128, 1); g.fillRect(352, 240, 1, 16);
+  g.fillStyle = COL('4'); g.fillRect(0, 161, 127, 1); g.fillRect(128, 257, 79, 1); g.fillRect(273, 257, 79, 1); g.fillRect(353, 241, 127, 1);
+  // тротуар у дома
+  for (let x = 0; x < 384; x += 16) { T('walk', x, 96); T('walk', x, 112); }
+  g.fillStyle = COL('3'); g.fillRect(0, 127, 384, 1);
+  // разметка парковки
+  g.fillStyle = COL('5');
+  for (const x of [140, 204, 276, 340]) g.fillRect(x, 166, 1, 46);
+  g.fillRect(140, 164, 201, 1);
+  // люк и лужа
+  const disk = (cx, cy, r, ch) => { g.fillStyle = COL(ch); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(cx - w, cy + y, w * 2, 1); } };
+  disk(96, 144, 6, '3'); disk(96, 144, 5, '1'); g.fillStyle = COL('3'); g.fillRect(92, 143, 9, 1); g.fillRect(92, 145, 9, 1);
+  disk(330, 250, 5, 'r'); disk(334, 249, 4, 'r'); g.fillStyle = COL('s'); g.fillRect(328, 248, 3, 1);
+  // песочница
+  for (let y = 176; y < 230; y += 16) for (let x = 16; x < 80; x += 16) T('sand', x, y);
+  g.fillStyle = COL('b'); g.fillRect(14, 176, 68, 3); g.fillRect(14, 226, 68, 4); g.fillRect(14, 176, 3, 54); g.fillRect(79, 176, 3, 54);
+  g.fillStyle = COL('a'); g.fillRect(14, 229, 68, 1); g.fillRect(17, 179, 62, 1);
+  g.fillStyle = COL('n'); g.fillRect(66, 213, 5, 5); g.fillStyle = COL('o'); g.fillRect(66, 217, 5, 1); g.fillStyle = COL('2'); g.fillRect(65, 212, 7, 1);
+  // дом-панелька
+  g.fillStyle = COL('j'); g.fillRect(0, 0, 384, 96);
+  g.fillStyle = COL('k');
+  for (let x = 47; x < 384; x += 48) g.fillRect(x, 0, 1, 96);
+  for (const y of [31, 63]) g.fillRect(0, y, 384, 1);
+  const win = (x, y, w, h, lit) => {
+    g.fillStyle = COL('k'); g.fillRect(x - 1, y + h, w + 2, 2);
+    g.fillStyle = COL('5'); g.fillRect(x - 1, y - 1, w + 2, h + 1);
+    g.fillStyle = COL('r'); g.fillRect(x, y, w, h);
+    g.fillStyle = COL('5'); g.fillRect(x + (w >> 1), y, 1, h);
+    g.fillStyle = COL('s'); for (let i = 0; i < 4; i++) g.fillRect(x + 2 + i, y + 5 - i, 1, 1);
+    const r = hash(x, y) % 9;
+    if (r < 3) { g.fillStyle = COL(['n', 'p', 'c'][r]); g.fillRect(x, y, 3, h); g.fillRect(x + w - 3, y, 3, h); }
+    if (r === 4) { g.fillStyle = COL('h'); g.fillRect(x + 2, y + h - 3, 3, 3); g.fillStyle = COL('n'); g.fillRect(x + 3, y + h - 4, 1, 1); }
+  };
+  for (let px = 0; px < 384; px += 48) for (const fy of [0, 32]) {
+    win(px + 13, fy + 7, 22, 16);
+    if (hash(px, fy) % 4 === 0) { g.fillStyle = COL('3'); g.fillRect(px + 9, fy + 24, 30, 5); g.fillStyle = COL('2'); for (let i = px + 10; i < px + 38; i += 3) g.fillRect(i, fy + 24, 1, 5); g.fillStyle = COL('4'); g.fillRect(px + 9, fy + 24, 30, 1); }
+  }
+  for (let px = 0; px < 384; px += 48) {
+    if (px === 48 || px === 192 || px === 336) {
+      g.fillStyle = COL('3'); g.fillRect(px + 6, 66, 36, 5); g.fillStyle = COL('4'); g.fillRect(px + 6, 66, 36, 1); g.fillStyle = COL('2'); g.fillRect(px + 6, 71, 36, 1);
+      g.fillStyle = COL('a'); g.fillRect(px + 13, 73, 22, 23); g.fillStyle = COL('1'); g.fillRect(px + 15, 75, 18, 21);
+      g.fillStyle = COL('r'); g.fillRect(px + 18, 78, 12, 5); g.fillStyle = COL('3'); g.fillRect(px + 29, 87, 2, 2);
+      g.fillStyle = COL('p'); g.fillRect(px + 22, 63, 4, 2);
+      g.fillStyle = COL('l'); g.fillRect(px + 37, 76, 6, 5); g.fillStyle = COL('5'); g.fillRect(px + 38, 77, 4, 3);
+      g.fillStyle = COL('2'); g.fillRect(px + 6, 80, 4, 7);
+    } else {
+      win(px + 15, 72, 18, 13);
+      g.fillStyle = COL('2'); for (let i = px + 15; i < px + 34; i += 4) g.fillRect(i, 71, 1, 15);
+    }
+  }
+  g.fillStyle = COL('2'); g.fillRect(0, 94, 384, 2); g.fillStyle = COL('k'); g.fillRect(0, 93, 384, 1);
+  g.fillStyle = COL('k'); g.fillRect(383, 0, 1, 96);
+  // забор у газона
+  for (let x = 384; x < 480; x += 16) g.drawImage(IMG.fence, x, 2);
+  return c;
+}
+
+const NPCDEF = [
+  { id: 'baba', name: 'Евгения Борисовна', pic: 'baba', x: 110, y: 120, spr: ['baba0', 'baba1'], gives: 'key',
+    before: ['Ашотик, с днём рождения! Это не твой ключик? С пропеллером таким. Утром у подъезда нашла.', 'И поворотники включай, Ашотик. Я с балкона всё вижу!'],
+    after: [IS_BLACK ? 'Чёрная бэха, прямо как в «Бумере». Солидно!' : 'Бэха, прямо как в «Бумере». Солидно!', 'Опять на два места встанешь? Ладно уж, сегодня праздник.'] },
+  { id: 'palych', name: 'Мастер Карен', pic: 'palych', x: 440, y: 226, spr: ['palych0', 'palych1'], gives: 'coil',
+    before: ['О, именинник! Катушка зажигания? Держи. На бэхе это расходник, как масло.', 'И запомни: ремонт бэхи всегда дороже самой бэхи. Это не баг, это Бавария.'],
+    after: ['Ноздри протри, машине дышать надо.', 'iDrive ругается? Значит, живая.', 'Check Engine — это не ошибка, это характер.'] },
+  { id: 'sosed', name: 'Сосед Владик', pic: 'sosed', x: 176, y: 352, spr: ['sosed0', 'sosed1'], gives: null,
+    before: ['Ашот, видел вчера, как ты во двор боком заходил. Красиво!', 'Говорят, по углам двора спрятаны три M-полоски. Соберёшь все — пятёра поедет как M5.'],
+    after: null },
+  { id: 'cat', name: 'Кот', pic: 'cat', x: 28, y: 302, spr: ['cat0', 'cat1'], gives: null, small: true,
+    before: ['Мяу.', '(Кот смотрит на тебя так, будто знает, где лежит M-полоска.)'],
+    after: ['Мур.', '(Кот одобряет выбор автомобиля.)', 'Мяу! (Кажется, это «с днём рождения».)'] },
+];
+const ITEMDEF = [
+  { id: 'oil', kind: 'item', x: 380, y: 228, spr: 'oil', text: 'Литр масла! Пятёра опять просит.' },
+  { id: 'lamp', kind: 'item', x: 48, y: 206, spr: 'lamp', text: 'Лампа ангельского глазка! Засветит как новенькая.' },
+  { id: 'signal', kind: 'egg', x: 240, y: 302, spr: 'signal' },
+  { id: 'm0', kind: 'secret', idx: 0, x: 466, y: 114, spr: 'm1' },
+  { id: 'm1', kind: 'secret', idx: 1, x: 36, y: 462, spr: 'm2' },
+  { id: 'm2', kind: 'secret', idx: 2, x: 464, y: 462, spr: 'm3' },
+];
+const STATIC = [
+  ['otherCar', 148, 178, 210, [150, 190, 44, 20]], ['otherCar2', 284, 178, 210, [286, 190, 44, 20]],
+  ['garage', 360, 166, 206, [361, 182, 46, 24]], ['garageOpen', 416, 166, 206, [417, 182, 46, 24]],
+  ['garage', 320, 394, 434, [321, 410, 46, 24]], ['garage', 370, 394, 434, [371, 410, 46, 24]],
+  ['bench', 64, 96, 114, [64, 104, 32, 10]], ['bench', 12, 290, 308, [12, 298, 32, 10]], ['bench', 128, 334, 352, [128, 342, 32, 10]],
+  ['swing', 60, 232, 266, [61, 259, 8, 7]], ['swing', 60, 232, 266, [91, 259, 8, 7], true],
+  ['tree', 392, 22, 62, null], ['tree', 440, 50, 90, null],
+  ['tree', 0, 322, 362, [12, 354, 9, 7]], ['tree', 40, 360, 400, [52, 392, 9, 7]], ['tree', 2, 398, 438, [14, 430, 9, 7]], ['tree', 440, 268, 308, [452, 300, 9, 7]], ['tree', 330, 292, 332, [342, 324, 9, 7]], ['bush', 410, 446, 460, [412, 452, 16, 7]], ['bush', 290, 352, 366, [292, 358, 16, 7]],
+  ['bush', 136, 262, 276, [138, 268, 16, 7]], ['bush', 300, 262, 276, [302, 268, 16, 7]], ['bush', 100, 440, 454, [102, 446, 16, 7]], ['bush', 440, 340, 354, [442, 346, 16, 7]],
+  ['bin', 150, 398, 418, [150, 404, 20, 14]], ['bin', 172, 398, 418, [172, 404, 20, 14]],
+  ['post', 192, 258, 304, [194, 298, 6, 6]], ['post', 280, 258, 304, [282, 298, 6, 6]],
+];
+const CAR = { x: 208, y: 172, solid: { x: 210, y: 186, w: 60, h: 24 } };
+const BARRIER = { x: 204, y: 422 };
+
+const Yard = {
+  build() {
+    this.ground = makeYardGround();
+    this.objs = []; this.baseSolids = [];
+    for (const [img, x, y, base, s, noDraw] of STATIC) {
+      if (!noDraw) this.objs.push({ img: IMG[img], x, y, base });
+      if (s) this.baseSolids.push({ x: s[0], y: s[1], w: s[2], h: s[3] });
+    }
+    this.baseSolids.push({ x: 0, y: 0, w: 384, h: 104 });
+    this.baseSolids.push(Object.assign({ car: true }, CAR.solid));
+  },
+  enter() {
+    if (!this.ground) this.build();
+    this.hero = { x: 240, y: 240, dir: 'down', moving: false, at: 0, idle: 0, hidden: false };
+    this.npcs = NPCDEF.map((d) => Object.assign({ k: 0, talked: false, at: Math.random() * 2 }, d));
+    this.items = ITEMDEF.map((d) => Object.assign({ got: d.kind === 'item' ? G.inv[d.id] : d.kind === 'secret' ? G.secrets[d.idx] : false }, d));
+    this.solids = this.baseSolids.slice();
+    for (const n of this.npcs) this.solids.push({ x: n.x - 7, y: n.y - 6, w: 14, h: 7, npc: n });
+    this.barrierSolid = { x: 206, y: 418, w: 68, h: 8 }; this.solids.push(this.barrierSolid);
+    this.buildGrid();
+    this.path = null; this.goal = null; this.bumpT = 0; this.carShake = 0; this.carLit = false; this.barrierA = 0;
+    this.fx = []; this.flying = null; this.launch = null; this.carY = CAR.y; this.cam = { x: 0, y: 0 };
+    this.intro = 0.55; this.introStage = 0;
+    setPad(true); hudButtons(true, true); UI.show('hudCount'); UI.show('hudObj');
+    this.updateObj(); this.updateCam(true);
+    AU.play('theme');
+  },
+  exit() { UI.show('hudCount', false); UI.show('hudObj', false); hudButtons(false, false); setPad(false); },
+  // --- коллизии и поиск пути ---
+  blockedAt(x, y) {
+    if (x < 6 || x > MAPW - 6 || y < 104 || y > MAPH - 6) return { edge: true };
+    const ax = x - 5, ay = y - 4;
+    for (const s of this.solids) if (ax < s.x + s.w && ax + 10 > s.x && ay < s.y + s.h && ay + 6 > s.y) return s;
+    return null;
+  },
+  buildGrid() {
+    this.GW = MAPW / 8; this.GH = MAPH / 8; this.walk = new Uint8Array(this.GW * this.GH);
+    for (let j = 0; j < this.GH; j++) for (let i = 0; i < this.GW; i++) this.walk[j * this.GW + i] = this.blockedAt(i * 8 + 4, j * 8 + 4) ? 0 : 1;
+  },
+  cellOf(x, y) { return [clamp((x / 8) | 0, 0, this.GW - 1), clamp((y / 8) | 0, 0, this.GH - 1)]; },
+  nearestWalk(i, j) {
+    if (this.walk[j * this.GW + i]) return [i, j];
+    for (let r = 1; r < 12; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const a = i + di, b = j + dj;
+      if (a >= 0 && b >= 0 && a < this.GW && b < this.GH && this.walk[b * this.GW + a]) return [a, b];
+    }
+    return null;
+  },
+  findPath(tx, ty) {
+    const W = this.GW, H = this.GH;
+    const s = this.nearestWalk(...this.cellOf(this.hero.x, this.hero.y)), e = this.nearestWalk(...this.cellOf(tx, ty));
+    if (!s || !e) return null;
+    const prev = new Int32Array(W * H).fill(-1), si = s[1] * W + s[0], ei = e[1] * W + e[0];
+    const q = [si]; prev[si] = si;
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    for (let qi = 0; qi < q.length; qi++) {
+      const cur = q[qi]; if (cur === ei) break;
+      const ci = cur % W, cj = (cur / W) | 0;
+      for (const [dx, dy] of dirs) {
+        const ni = ci + dx, nj = cj + dy; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+        const n = nj * W + ni; if (prev[n] !== -1 || !this.walk[n]) continue;
+        if (dx && dy && (!this.walk[cj * W + ni] || !this.walk[nj * W + ci])) continue;
+        prev[n] = cur; q.push(n);
+      }
+    }
+    if (prev[ei] === -1) return null;
+    const pts = []; let c = ei;
+    while (c !== si) { pts.push({ x: (c % W) * 8 + 4, y: ((c / W) | 0) * 8 + 4 }); c = prev[c]; }
+    pts.reverse();
+    if (pts.length) { const last = pts[pts.length - 1]; if (!this.blockedAt(tx, ty)) { last.x = tx; last.y = ty; } }
+    // сглаживание по прямой видимости
+    const out = []; let from = { x: this.hero.x, y: this.hero.y }, k = 0;
+    while (k < pts.length) {
+      let far = k;
+      for (let m = pts.length - 1; m > k; m--) if (this.clear(from, pts[m])) { far = m; break; }
+      out.push(pts[far]); from = pts[far]; k = far + 1;
+    }
+    return out;
+  },
+  clear(a, b) {
+    const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(d / 3);
+    for (let i = 1; i <= n; i++) { const t = i / n; if (this.blockedAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false; }
+    return true;
+  },
+  // --- логика ---
+  updateObj() {
+    const miss = ORDER.filter((k) => !G.inv[k]);
+    $('hudCount').textContent = (4 - miss.length) + '/4';
+    $('hudObj').textContent = miss.length === 4 ? 'Найди: ключ, масло, катушку и лампу'
+      : miss.length ? 'Осталось найти: ' + miss.map((k) => ACC[k]).join(', ') : 'Всё собрано! Иди к пятёре';
+  },
+  target() {
+    const miss = ORDER.filter((k) => !G.inv[k]);
+    if (!miss.length) return { x: 240, y: 214, car: true };
+    let best = null, bd = 1e9;
+    for (const k of miss) {
+      let p;
+      if (k === 'key') p = this.npcs[0]; else if (k === 'coil') p = this.npcs[1]; else p = this.items.find((i) => i.id === k);
+      const d = Math.hypot(p.x - this.hero.x, p.y - this.hero.y); if (d < bd) { bd = d; best = p.kind ? { x: p.x, y: p.y } : { x: p.x, y: p.y - 30, npc: true }; }
+    }
+    return best;
+  },
+  talk(n) {
+    this.path = null; this.goal = null;
+    const h = this.hero, dx = n.x - h.x, dy = n.y - h.y;
+    h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    let lines;
+    if (!n.talked) { lines = n.before; n.talked = true; }
+    else if (n.id === 'sosed') lines = [G.secrets.every(Boolean) ? 'Слышишь? Это V10 в душе проснулся. M5-режим, брат!' : 'M-полоски ищи по углам двора: голубая, синяя и красная. Найдено: ' + G.secrets.filter(Boolean).length + ' из 3.'];
+    else lines = [n.after[n.k++ % n.after.length]];
+    const give = n.gives && !G.inv[n.gives] ? n.gives : null;
+    Dialog.open(lines.map((t) => ({ who: n.name, text: t, pic: n.pic })), give ? () => this.give(give) : null);
+  },
+  give(id) {
+    G.inv[id] = true; AU.sfx('item');
+    UI.toast({ key: 'Ключ-брелок E60 — есть!', coil: 'Катушка зажигания — есть!' }[id], id, 2.4);
+    this.afterItem();
+  },
+  afterItem() {
+    this.updateObj();
+    if (ORDER.every((k) => G.inv[k])) setTimeout(() => { if (G.name === 'yard' && !this.launch) UI.caption('ВСЁ СОБРАНО!<small>иди к пятёре</small>', 1.8); }, 900);
+  },
+  carInteract() {
+    if (this.launch || Dialog.active) return;
+    this.path = null; this.goal = null;
+    const miss = ORDER.filter((k) => !G.inv[k]);
+    if (miss.length) {
+      this.hero.dir = 'up';
+      Dialog.open([{ who: 'Ашот', pic: 'ashot', text: 'Рано. Пятёра без ' + miss.map((k) => GEN[k]).join(', ') + ' не поедет.' }]);
+    } else this.startLaunch();
+  },
+  collect(it) {
+    it.got = true; const h = this.hero;
+    if (it.kind === 'item') { G.inv[it.id] = true; AU.sfx('item'); UI.toast(it.text, it.spr, 2.8); this.afterItem(); }
+    else if (it.kind === 'secret') {
+      G.secrets[it.idx] = true; const n = G.secrets.filter(Boolean).length; AU.sfx('secret');
+      UI.toast('M-полоска ' + ['голубая', 'синяя', 'красная'][it.idx] + ': ' + n + ' из 3', it.spr, 2.4);
+      if (n === 3) setTimeout(() => { AU.sfx('m5'); UI.caption('M5-РЕЖИМ!<small>V10 проснулся — в заезде будет быстрее</small>', 2.6); }, 500);
+    } else if (it.kind === 'egg') {
+      AU.sfx('tick'); UI.float('Бэхе не нужен', h.x - this.cam.x, h.y - this.cam.y - 34, '#f28a22');
+      this.flying = { x: it.x, y: it.y - 6, vx: 70, vy: -170, t: 0 };
+      setTimeout(() => AU.sfx('boing'), 380);
+      setTimeout(() => { if (G.name === 'yard') UI.toast('Поворотник выброшен. Бэхе он не нужен.', 'signal', 2.4); }, 600);
+    }
+  },
+  startLaunch() {
+    this.path = null; this.goal = null;
+    Dialog.open([{ who: 'Ашот', pic: 'ashot', text: 'Масло залил, катушку поменял, лампу вкрутил, ключ на месте. Ну, поехали!' }], () => {
+      this.launch = { t: 0, stage: 0 };
+      this.path = [{ x: 286, y: 206 }]; this.goal = null; AU.stop();
+    });
+  },
+  update(dt) {
+    const h = this.hero;
+    for (const n of this.npcs) n.at += dt;
+    this.bumpT -= dt; this.carShake = Math.max(0, this.carShake - dt);
+    for (const f of this.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; } this.fx = this.fx.filter((f) => f.t < f.life);
+    if (this.flying) { const f = this.flying; f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 520 * dt; if (f.t > 1.1) this.flying = null; }
+    if (this.launch) { this.updateLaunch(dt); this.updateCam(); return; }
+    if (this.intro > 0) {
+      this.intro -= dt;
+      if (this.intro <= 0) {
+        if (this.introStage === 0) { AU.sfx('crank'); this.carShake = 0.9; this.intro = 1.1; this.introStage = 1; }
+        else if (this.introStage === 1) {
+          this.introStage = 2;
+          Dialog.open([
+            { who: 'Ашот', pic: 'ashot', text: 'Сегодня мой день рождения! Вечером праздник, а пятёра не заводится...' },
+            { who: 'iDrive', pic: 'idrive', text: 'CHECK ENGINE · ошибок: 4\n▸ ключ не найден\n▸ мало масла\n▸ катушка зажигания\n▸ не горит ангельский глазок' },
+          ], () => { UI.caption('СОБЕРИ 4 ДЕТАЛИ<small>стрелка подскажет, куда идти</small>', 2.2); });
+        }
+      }
+      this.anim(dt, false); this.updateCam(); return;
+    }
+    if (Dialog.active) { Dialog.update(dt); this.anim(dt, false); return; }
+    if (G.fading) return;
+    // движение
+    const d = Input.dir();
+    let vx = 0, vy = 0; const SP = 70;
+    if (d.x || d.y) { this.path = null; this.goal = null; const l = Math.hypot(d.x, d.y); vx = d.x / l * SP; vy = d.y / l * SP; }
+    else if (this.path && this.path.length) {
+      const p = this.path[0], dx = p.x - h.x, dy = p.y - h.y, dist = Math.hypot(dx, dy);
+      if (dist < 1.5) { this.path.shift(); if (!this.path.length) this.arrive(); }
+      else { const sp = Math.min(SP, dist / dt); vx = dx / dist * sp; vy = dy / dist * sp; }
+    }
+    let moved = false;
+    if (vx || vy) {
+      const ox = h.x, oy = h.y; let bump = null;
+      const nx = h.x + vx * dt; const bx = this.blockedAt(nx, h.y); if (!bx) h.x = nx; else bump = bx;
+      const ny = h.y + vy * dt; const by = this.blockedAt(h.x, ny); if (!by) h.y = ny; else bump = bump || by;
+      moved = Math.abs(h.x - ox) + Math.abs(h.y - oy) > 0.01;
+      h.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
+      if (bump && this.bumpT <= 0 && (d.x || d.y)) {
+        if (bump.npc) { this.bumpT = 1; this.talk(bump.npc); }
+        else if (bump.car && vy < 0 && h.y > 206) { this.bumpT = 1.2; this.carInteract(); }
+      }
+      if (this.path && !moved) { this.stuck = (this.stuck || 0) + dt; if (this.stuck > 0.4) { this.path = null; this.stuck = 0; if (this.goal) this.arrive(); } }
+      else this.stuck = 0;
+    }
+    this.anim(dt, moved);
+    // подбор
+    for (const it of this.items) if (!it.got && Math.abs(it.x - h.x) < 11 && Math.abs(it.y - h.y) < 10) this.collect(it);
+    // кнопка A
+    if (Input.pressed.a) {
+      let best = null, bd = 30;
+      for (const n of this.npcs) { const dd = Math.hypot(n.x - h.x, (n.y - h.y) * 1.2); if (dd < bd) { bd = dd; best = n; } }
+      if (best) this.talk(best);
+      else if (h.x > 200 && h.x < 280 && h.y > 204 && h.y < 240) this.carInteract();
+    }
+    this.updateCam();
+  },
+  arrive() {
+    const g = this.goal; this.goal = null; this.path = null;
+    if (!g) return;
+    if (g.npc) { if (Math.hypot(g.npc.x - this.hero.x, g.npc.y - this.hero.y) < 34) this.talk(g.npc); }
+    else if (g.car) { if (Math.abs(this.hero.x - 240) < 40 && this.hero.y > 200 && this.hero.y < 246) this.carInteract(); }
+  },
+  anim(dt, moving) {
+    const h = this.hero;
+    if (moving) { h.at += dt; h.idle = 0; h.moving = true; } else { h.moving = false; h.idle += dt; h.at = 0; }
+  },
+  heroFrame() {
+    const h = this.hero, set = HERO[h.dir];
+    if (h.moving) return set[[0, 1, 0, 2][((h.at * 8) | 0) % 4]];
+    if (h.dir === 'down' && (h.idle % 3.4) > 3.25) return set[4];
+    return set[((h.idle * 1.7) | 0) % 2 ? 3 : 0];
+  },
+  updateCam(snap) {
+    let fx = this.hero.x, fy = this.hero.y - 16;
+    if (this.launch && this.launch.stage >= 2) { fx = 240; fy = this.carY + 20; }
+    const tx = clamp(fx - VW / 2, 0, MAPW - VW), ty = clamp(fy - 170, -20, MAPH - VH);
+    this.cam.x = tx; this.cam.y = ty;
+  },
+  tap(lx, ly) {
+    if (this.launch || this.intro > 0 || G.fading) return;
+    if (ly < 20) return;
+    const wx = lx + this.cam.x, wy = ly + this.cam.y;
+    // NPC?
+    for (const n of this.npcs) {
+      const w = n.small ? 16 : 24, hh = n.small ? 16 : 32;
+      if (wx > n.x - w / 2 - 3 && wx < n.x + w / 2 + 3 && wy > n.y - hh - 3 && wy < n.y + 4) {
+        if (Math.hypot(n.x - this.hero.x, n.y - this.hero.y) < 30) { this.talk(n); return; }
+        this.goal = { npc: n }; this.path = this.findPath(n.x, n.y + 12); if (!this.path) this.goal = null; return;
+      }
+    }
+    // машина?
+    if (wx > CAR.x && wx < CAR.x + 64 && wy > CAR.y && wy < CAR.y + 40) {
+      if (Math.abs(this.hero.x - 240) < 40 && this.hero.y > 204 && this.hero.y < 244) { this.carInteract(); return; }
+      this.goal = { car: true }; this.path = this.findPath(240, 224); if (!this.path) this.goal = null; return;
+    }
+    this.goal = null; this.path = this.findPath(wx, wy);
+    if (this.path) this.fx.push({ x: wx, y: wy, vx: 0, vy: 0, t: 0, life: 0.5, kind: 'tap' });
+  },
+  updateLaunch(dt) {
+    const L = this.launch, h = this.hero; L.t += dt;
+    if (L.stage === 0) { // идёт к водительской двери
+      if (this.path && this.path.length) {
+        const p = this.path[0], dx = p.x - h.x, dy = p.y - h.y, dist = Math.hypot(dx, dy);
+        if (dist < 1.5 || L.t > 2.5) { this.path = null; }
+        else { const sp = Math.min(60, dist / dt); h.x += dx / dist * sp * dt; h.y += dy / dist * sp * dt; h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); this.anim(dt, true); }
+      }
+      if (!this.path || !this.path.length) { h.hidden = true; AU.sfx('door'); L.stage = 1; L.t = 0; }
+    } else if (L.stage === 1) { // стартер → рык → глазки
+      if (L.t > 0.35 && !L.crank) { L.crank = true; AU.sfx('crankok'); this.carShake = 0.8; }
+      if (L.t > 1.0 && !L.roar) {
+        L.roar = true; const v10 = G.secrets.every(Boolean); AU.roar(v10); this.carShake = 1.6; this.carLit = true;
+        UI.caption('FREUDE AM FAHREN<div class="mbar"><i></i><i></i><i></i></div>' + (v10 ? '<small>M5 · V10</small>' : ''), 2.2);
+        for (let i = 0; i < 10; i++) this.fx.push({ x: 216 + Math.random() * 48, y: CAR.y + 2, vx: rnd(-14, 14), vy: rnd(-34, -12), t: 0, life: rnd(0.6, 1.2), kind: 'smoke' });
+      }
+      if (L.t > 2.8) { L.stage = 2; L.t = 0; L.v = 0; }
+    } else if (L.stage === 2) { // шлагбаум открывается, машина уезжает
+      this.barrierA = Math.min(1, this.barrierA + dt * 1.6);
+      L.v = Math.min(260, L.v + dt * 150); this.carY += L.v * dt;
+      if (Math.random() < 0.5) this.fx.push({ x: 222 + Math.random() * 36, y: this.carY + 2, vx: rnd(-10, 10), vy: rnd(-20, -6), t: 0, life: 0.7, kind: 'smoke' });
+      if (this.carY > MAPH + 10 && !G.fading) go('race');
+    }
+  },
+  draw() {
+    const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y), h = this.hero;
+    if (cy < 0) { ctx.fillStyle = COL('0'); ctx.fillRect(0, 0, VW, -cy); }
+    ctx.drawImage(this.ground, -cx, -cy);
+    // объекты с сортировкой по y
+    const list = [];
+    for (const o of this.objs) list.push({ base: o.base, img: o.img, x: o.x, y: o.y });
+    const shake = this.carShake > 0 ? ((G.t * 40) | 0) % 2 : 0;
+    list.push({ base: this.carY + 38, car: true });
+    for (const n of this.npcs) {
+      const fr = IMG[n.spr[((n.at * (n.small ? 1.2 : 0.9)) | 0) % 2]];
+      list.push({ base: n.y + (n.small ? 8 : 0), img: fr, x: n.x - (n.small ? 8 : 12), y: n.y - (n.small ? 15 : 31), sh: n.small ? 0 : 16, sx: n.x, sy: n.y });
+    }
+    for (const it of this.items) if (!it.got) {
+      const bob = Math.round(Math.sin(G.t * 4 + it.x) * 1.5);
+      list.push({ base: it.y, img: IMG[it.spr], x: it.x - 6, y: it.y - 13 + bob, item: it });
+    }
+    if (!h.hidden) list.push({ base: h.y, img: this.heroFrame(), x: Math.round(h.x) - 12, y: Math.round(h.y) - 31, sh: 16, sx: h.x, sy: h.y });
+    list.sort((a, b) => a.base - b.base);
+    for (const o of list) {
+      if (o.car) {
+        shadow(240 - cx, Math.round(this.carY + 37 - cy), 62);
+        ctx.drawImage(this.carLit ? IMG.carFrontLit : IMG.carFront, CAR.x - cx + shake, Math.round(this.carY) - cy);
+        drawPlate(ctx, CAR.x - cx + shake, Math.round(this.carY) - cy, 1);
+        if (this.carLit) {
+          const gl = ((G.t * 6) | 0) % 2 ? GLOW.ringBig : GLOW.ring;
+          for (const [rx, ry] of [[8, 22], [16, 23], [47, 23], [55, 22]]) ctx.drawImage(gl, CAR.x - cx + shake + rx - (gl.width >> 1), Math.round(this.carY) - cy + ry - (gl.height >> 1));
+          ctx.drawImage(RINGS, CAR.x - cx + shake, Math.round(this.carY) - cy);
+        }
+        continue;
+      }
+      if (o.sh) shadow(o.sx - cx, o.sy - cy, o.sh);
+      if (o.item) { shadow(o.item.x - cx, o.item.y - cy, 10); }
+      ctx.drawImage(o.img, o.x - cx, o.y - cy);
+    }
+    // шлагбаум
+    this.drawBarrier(cx, cy);
+    // эффекты
+    for (const it of this.items) if (!it.got) {
+      const ph = (G.t * 1.3 + it.x * 0.01) % 1; if (ph < 0.45) {
+        ctx.fillStyle = COL(it.kind === 'secret' ? 'm' : '5'); const sx = it.x - cx + 6, sy = it.y - cy - 15;
+        ctx.fillRect(sx, sy - 1, 1, 3); ctx.fillRect(sx - 1, sy, 3, 1);
+      }
+    }
+    for (const f of this.fx) {
+      if (f.kind === 'smoke') { ctx.fillStyle = COL(f.t / f.life < 0.5 ? '4' : '3'); const r = 2 + f.t * 3; ctx.fillRect(Math.round(f.x - cx - r / 2), Math.round(f.y - cy - r / 2), Math.round(r), Math.round(r)); }
+      else if (f.kind === 'tap') { ctx.fillStyle = COL('5'); const r = Math.round(2 + f.t * 10); const x = Math.round(f.x - cx), y = Math.round(f.y - cy); ctx.fillRect(x - r, y, 2, 1); ctx.fillRect(x + r - 1, y, 2, 1); ctx.fillRect(x, y - r, 1, 2); ctx.fillRect(x, y + r - 1, 1, 2); }
+    }
+    if (this.flying) { const f = this.flying; ctx.save(); ctx.translate(Math.round(f.x - cx), Math.round(f.y - cy)); ctx.rotate(Math.round(f.t * 10) * 0.6); ctx.drawImage(IMG.signal, -6, -6); ctx.restore(); }
+    // «!» над теми, у кого есть деталь
+    for (const n of this.npcs) if (n.gives && !G.inv[n.gives]) this.bang(n.x - cx, n.y - cy - 40 + Math.round(Math.sin(G.t * 5) * 1.5));
+    if (!this.launch && this.intro <= 0 && !Dialog.active) this.drawArrow(cx, cy);
+    this.drawHUD();
+  },
+  bang(x, y) {
+    ctx.fillStyle = COL('0'); ctx.fillRect(x - 4, y - 1, 9, 11); ctx.fillStyle = COL('p'); ctx.fillRect(x - 3, y, 7, 9);
+    ctx.fillStyle = COL('0'); ctx.fillRect(x, y + 1, 1, 4); ctx.fillRect(x, y + 6, 1, 2);
+  },
+  drawBarrier(cx, cy) {
+    const px = BARRIER.x - cx, py = BARRIER.y - cy;
+    ctx.fillStyle = COL('0'); ctx.fillRect(px - 5, py - 10, 8, 18); ctx.fillStyle = COL('3'); ctx.fillRect(px - 4, py - 9, 6, 16); ctx.fillStyle = COL('4'); ctx.fillRect(px - 4, py - 9, 2, 16);
+    const a = -this.barrierA * Math.PI / 2;
+    ctx.save(); ctx.translate(px, py - 4); ctx.rotate(Math.round(a / 0.08) * 0.08);
+    ctx.fillStyle = COL('0'); ctx.fillRect(0, -3, 70, 6);
+    for (let i = 0; i < 68; i += 8) { ctx.fillStyle = COL((i / 8) % 2 ? '5' : 'n'); ctx.fillRect(1 + i, -2, Math.min(8, 68 - i), 4); }
+    ctx.restore();
+    ctx.fillStyle = COL('n'); ctx.fillRect(px - 2, py - 8, 2, 2);
+    if (this.barrierA >= 1 && this.solids.includes(this.barrierSolid)) this.solids.splice(this.solids.indexOf(this.barrierSolid), 1);
+  },
+  drawArrow(cx, cy) {
+    const t = this.target(); if (!t) return;
+    const sx = t.x - cx, sy = t.y - cy;
+    const onScreen = sx > 8 && sx < VW - 8 && sy > 30 && sy < VH - 8;
+    if (onScreen) { // прыгающий маркер над целью (у NPC вместо него «!»)
+      if (t.npc) return;
+      const by = Math.round(sy - (t.car ? 52 : 18) - Math.abs(Math.sin(G.t * 5)) * 4);
+      this.tri(sx, by, Math.PI / 2, 'p');
+      return;
+    }
+    const hx = this.hero.x - cx, hy = this.hero.y - 16 - cy;
+    const a = Math.atan2(sy - hy, sx - hx), r = 26 + Math.sin(G.t * 6) * 2;
+    this.tri(hx + Math.cos(a) * r, hy + Math.sin(a) * r, a, 'p');
+  },
+  tri(x, y, a, ch) { // пиксельная стрелка: треугольник, повёрнутый на угол a
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const inside = (px, py, grow) => {
+      const lx = px * ca + py * sa, ly = -px * sa + py * ca;
+      return lx > -4 - grow && lx < 5 + grow && Math.abs(ly) < (5 + grow - lx) * 0.62 + grow * 0.3;
+    };
+    const X = Math.round(x), Y = Math.round(y);
+    for (let py = -8; py <= 8; py++) for (let px = -8; px <= 8; px++) {
+      if (inside(px, py, 0)) { ctx.fillStyle = COL(ch); ctx.fillRect(X + px, Y + py, 1, 1); }
+      else if (inside(px, py, 1.2)) { ctx.fillStyle = COL('0'); ctx.fillRect(X + px, Y + py, 1, 1); }
+    }
+  },
+  drawHUD() {
+    ctx.fillStyle = COL('0'); ctx.fillRect(0, 0, VW, 20); ctx.fillStyle = COL('2'); ctx.fillRect(0, 20, VW, 1);
+    ORDER.forEach((k, i) => ctx.drawImage(G.inv[k] ? IMG[k] : IMG.sil[k], 4 + i * 13, 4));
+    const mc = ['m', 'l', 'n'];
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = COL(G.secrets[i] ? mc[i] : '2');
+      for (let y = 0; y < 10; y++) ctx.fillRect(106 + i * 6 + ((9 - y) >> 2), 5 + y, 3, 1);
+    }
+  },
+};
+
+// =====================================================================
+//  ЗАЕЗД
+// =====================================================================
+const LANES = [70, 120, 170];
+const CAR_Y = 230;
+function makeBeam() {
+  const [c, g] = makeCanvas(70, 84); g.fillStyle = COL('4');
+  for (let y = 0; y < 84; y++) {
+    const k = y / 83, half = 6 + (1 - k) * 28, dens = Math.round(2 + k * 4);
+    for (let x = Math.round(35 - half); x < 35 + half; x++) if (BAYER[(y % 4) * 4 + (x % 4)] < dens) g.fillRect(x, y, 1, 1);
+  }
+  return c;
+}
+const Race = {
+  say(text, x, y, col) { const now = this.t; if (now - (this.lastSay || -9) < 0.7) this.sayK = (this.sayK || 0) + 1; else this.sayK = 0; this.lastSay = now; UI.float(text, x, y - this.sayK * 11, col); },
+  enter() {
+    this.m5 = G.secrets.every(Boolean);
+    this.base = this.m5 ? 172 : 128; this.len = 3400; this.dist = 0; this.t = 0;
+    this.lane = 1; this.x = LANES[1]; this.slow = 1; this.shake = 0; this.done = false; this.capT = -9;
+    this.parts = []; this.flash = 0; this.beam = this.beam || makeBeam(); this.carImg = IMG.carTop;
+    this.road = this.road || (function () {
+      const [c, g] = makeCanvas(150, 64); g.fillStyle = COL('2'); g.fillRect(0, 0, 150, 64);
+      for (let i = 0; i < 120; i++) { g.fillStyle = COL(Math.random() < 0.55 ? '1' : '3'); g.fillRect((Math.random() * 150) | 0, (Math.random() * 64) | 0, 1, 1); }
+      return c;
+    })();
+    this.genTrack();
+    setPad(true); hudButtons(true, true); UI.show('raceLbl'); UI.show('raceM5', this.m5);
+    $('signs').innerHTML = ''; this.signEls = {};
+    AU.play('race'); AU.engineStart(this.m5);
+    UI.caption('ПОГНАЛИ!<small>' + (IS_TOUCH ? 'свайп или тап слева/справа' : '← → или A / D') + ' — перестроиться</small>', 2.4);
+    if (this.m5) setTimeout(() => { if (G.name === 'race') UI.float('M5-РЕЖИМ: V10', 120, 214, '#4fc3f7'); }, 900);
+  },
+  exit() { AU.engineStop(); UI.show('raceLbl', false); UI.show('raceM5', false); $('signs').innerHTML = ''; hudButtons(false, false); setPad(false); },
+  genTrack() {
+    const obs = [], deco = [];
+    let d = 430;
+    const types = ['pothole', 'pothole', 'cone', 'cone', 'camera'];
+    while (d < this.len - 260) {
+      const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
+      const n = Math.random() < 0.42 ? 2 : 1;
+      for (let i = 0; i < n; i++) obs.push({ d: d + (i ? rnd(-20, 20) : 0), lane: lanes[i], type: pick(types) });
+      if (Math.random() < 0.6) obs.push({ d: d + rnd(-10, 40), lane: lanes[2], type: Math.random() < 0.62 ? 'gift' : 'oil' });
+      d += rnd(150, 200);
+    }
+    for (let y = 0; y < this.len + 400; y += rnd(46, 80)) deco.push({ d: y, side: Math.random() < 0.5 ? 0 : 1, kind: Math.random() < 0.75 ? 'tree' : 'bush', j: rnd(-6, 6) });
+    for (let y = 120; y < this.len + 400; y += 190) { deco.push({ d: y, side: 0, kind: 'lamp' }); deco.push({ d: y + 95, side: 1, kind: 'lamp' }); }
+    deco.push({ d: 760, side: 1, kind: 'sign', text: 'МЮНХЕН<br>↑ ПРЯМО' });
+    deco.push({ d: 1650, side: 0, kind: 'board', text: 'FREUDE AM<br>FAHREN' });
+    deco.push({ d: 2450, side: 1, kind: 'sign', text: 'БАВАРИЯ<br>ТАМ ↑' });
+    deco.push({ d: this.len - 330, side: 1, kind: 'sign', text: (CONFIG.name === 'Ашот' ? 'ДР АШОТА' : 'ПРАЗДНИК') + '<br>→ 300 М' });
+    deco.forEach((o, i) => o.id = i);
+    this.obs = obs; this.deco = deco.sort((a, b) => a.d - b.d);
+  },
+  sy(d) { return CAR_Y - (d - this.dist); },
+  swipe(s) { this.change(s); },
+  tap(lx) { this.change(lx < VW / 2 ? -1 : 1); },
+  change(s) {
+    if (this.done || G.fading) return;
+    const nl = clamp(this.lane + s, 0, 2); if (nl === this.lane) return;
+    this.lane = nl; G.stats.lanes++; AU.sfx('whoosh');
+    if (this.t - this.capT > 3.2 && (G.stats.lanes === 1 || Math.random() < 0.5)) {
+      this.capT = this.t; this.say('без поворотника, как положено', clamp(LANES[nl], 80, 160), CAR_Y - 8, '#f8d24a');
+    }
+  },
+  update(dt) {
+    this.t += dt;
+    if (!this.done && !G.fading) { if (Input.pressed.left) this.change(-1); if (Input.pressed.right) this.change(1); }
+    const ramp = Math.min(1, 0.25 + this.t * 0.6);
+    this.slow = Math.min(1, this.slow + dt * 0.8);
+    const sp = this.base * ramp * this.slow * (this.done ? Math.max(0.2, 1 - this.doneT) : 1);
+    this.dist += sp * dt;
+    AU.engineSet(clamp(sp / this.base, 0, 1.1) * 0.85 + Math.sin(this.t * 7) * 0.03);
+    this.x += (LANES[this.lane] - this.x) * Math.min(1, dt * 15);
+    this.shake = Math.max(0, this.shake - dt);
+    // столкновения
+    const cl = this.x - 10, cr = this.x + 10, ct = CAR_Y + 4, cb = CAR_Y + 46;
+    for (const o of this.obs) {
+      if (o.hit) continue;
+      const y = this.sy(o.d), ox = LANES[o.lane];
+      if (y < -40 || y > VH + 40) continue;
+      const hw = o.type === 'pothole' ? 9 : 6, hh = o.type === 'pothole' ? 4 : 5;
+      if (ox + hw > cl && ox - hw < cr && y + hh > ct && y - hh < cb) this.hit(o, ox, y);
+    }
+    for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += (p.vy + sp) * dt; } this.parts = this.parts.filter((p) => p.t < p.life);
+    if (Math.random() < dt * (this.m5 ? 26 : 9)) this.parts.push({ x: this.x + rnd(-8, 8), y: CAR_Y + 50, vx: rnd(-6, 6), vy: rnd(10, 30), t: 0, life: 0.5, c: this.m5 ? pick(['m', 'l', 'n']) : '3', s: this.m5 ? 1 : 2 });
+    if (!this.done && this.dist >= this.len) { this.done = true; this.doneT = 0; G.stats.t1 = performance.now(); AU.engineStop(); setTimeout(() => { if (G.name === 'race') go('finish'); }, 350); }
+    if (this.done) this.doneT += dt;
+  },
+  hit(o, x, y) {
+    o.hit = true;
+    if (o.type === 'gift' || o.type === 'oil') {
+      if (o.type === 'gift') { G.stats.gifts++; AU.sfx('gift'); this.say('+ подарок', clamp(x, 60, 180), y - 6, '#f8d24a'); }
+      else { G.stats.oil++; AU.sfx('pickup'); this.say('+0,5 л · пятёра довольна', clamp(x, 80, 160), y - 6, '#f8d24a'); }
+      for (let i = 0; i < 8; i++) this.parts.push({ x, y, vx: rnd(-50, 50), vy: rnd(-90, -20), t: 0, life: 0.5, c: pick(['p', '5', 'q']), s: 1 });
+      return;
+    }
+    G.stats.hits++; G.stats.errors++; this.slow = 0.35; this.shake = 0.35;
+    if (o.type === 'camera') { AU.sfx('flash'); this.flash = 0.18; this.say('Вспышка! Фото на память', clamp(x, 80, 160), y - 10, '#eceaf2'); }
+    else { AU.sfx('hit'); this.say(o.type === 'pothole' ? 'Яма! iDrive: +1 ошибка' : 'Конус! Ну, бывает', clamp(x, 80, 160), y - 10, '#f28a22'); }
+    for (let i = 0; i < 10; i++) this.parts.push({ x, y, vx: rnd(-60, 60), vy: rnd(-100, -30), t: 0, life: 0.6, c: o.type === 'cone' ? 'q' : '3', s: 2 });
+  },
+  draw() {
+    const sh = this.shake > 0 ? Math.round(Math.sin(this.t * 90) * 2) : 0;
+    ctx.save(); ctx.translate(sh, 0);
+    const off = Math.round(this.dist);
+    // обочины, тротуары, дорога
+    ctx.fillStyle = COL('f'); ctx.fillRect(-4, 0, 34, VH); ctx.fillRect(210, 0, 34, VH);
+    ctx.fillStyle = COL('g');
+    for (let y = (off % 24) - 24; y < VH; y += 24) { ctx.fillRect(4, y, 3, 2); ctx.fillRect(18, y + 12, 3, 2); ctx.fillRect(220, y + 6, 3, 2); ctx.fillRect(232, y + 18, 3, 2); }
+    ctx.fillStyle = COL('3'); ctx.fillRect(30, 0, 15, VH); ctx.fillRect(195, 0, 15, VH);
+    ctx.fillStyle = COL('2'); for (let y = (off % 12) - 12; y < VH; y += 12) { ctx.fillRect(30, y, 15, 1); ctx.fillRect(195, y, 15, 1); }
+    ctx.fillStyle = COL('4'); ctx.fillRect(44, 0, 1, VH); ctx.fillRect(195, 0, 1, VH);
+    for (let y = (off % 64) - 64; y < VH; y += 64) ctx.drawImage(this.road, 45, y);
+    ctx.fillStyle = COL('5'); ctx.fillRect(47, 0, 1, VH); ctx.fillRect(192, 0, 1, VH);
+    ctx.fillStyle = COL('4'); for (let y = (off % 28) - 28; y < VH; y += 28) { ctx.fillRect(94, y, 2, 14); ctx.fillRect(144, y, 2, 14); }
+    // финишная линия
+    const fy = this.sy(this.len + 40);
+    if (fy > -10 && fy < VH) for (let i = 0; i < 15; i++) { ctx.fillStyle = COL(i % 2 ? '5' : '0'); ctx.fillRect(45 + i * 10, fy, 10, 4); ctx.fillStyle = COL(i % 2 ? '0' : '5'); ctx.fillRect(45 + i * 10, fy + 4, 10, 4); }
+    // фонари: световые пятна
+    for (const o of this.deco) if (o.kind === 'lamp') { const y = this.sy(o.d); if (y > -30 && y < VH + 30) ctx.drawImage(GLOW.lamp, (o.side ? 186 : 8) - 4, y + 34); }
+    // препятствия и бонусы
+    for (const o of this.obs) {
+      const y = Math.round(this.sy(o.d)); if (y < -30 || y > VH + 30) continue;
+      if (o.hit && (o.type === 'gift' || o.type === 'oil')) continue;
+      const x = LANES[o.lane];
+      if (o.type === 'pothole') ctx.drawImage(IMG.pothole, x - 11, y - 6);
+      else {
+        const img = IMG[o.type === 'oil' ? 'oil' : o.type];
+        let ox = 0, oy = 0; if (o.hit) { const k = Math.min(1, (this.t - (o.ht || (o.ht = this.t))) * 3); ox = (o.lane - 1 || 1) * k * 30; oy = -k * 20; }
+        shadow(x + ox, y + 5, 10);
+        ctx.drawImage(img, x - (img.width >> 1) + ox, y - img.height + 5 + oy);
+        if (o.type === 'camera' && ((this.t * 4) | 0) % 2) { ctx.fillStyle = COL('n'); ctx.fillRect(x + 4 + ox, y - 15 + oy, 2, 2); }
+      }
+    }
+    // деревья, фонари, знаки
+    for (const o of this.deco) {
+      const y = Math.round(this.sy(o.d)); if (y < -70 || y > VH + 60) { if (this.signEls[o.id]) { this.signEls[o.id].remove(); delete this.signEls[o.id]; } continue; }
+      if (o.kind === 'tree') ctx.drawImage(IMG.tree, (o.side ? 214 : -6) + o.j, y - 40);
+      else if (o.kind === 'bush') ctx.drawImage(IMG.bush, (o.side ? 216 : 4) + o.j, y - 12);
+      else if (o.kind === 'lamp') { const x = o.side ? 198 : 33; ctx.drawImage(IMG.post, x, y - 6); }
+      else if (o.kind === 'sign' || o.kind === 'board') {
+        const w = o.kind === 'board' ? 48 : 40, x = o.side ? 236 - w : 2;
+        ctx.fillStyle = COL('2'); ctx.fillRect(x + (w >> 1) - 1, y, 3, 22);
+        ctx.fillStyle = COL('0'); ctx.fillRect(x - 1, y - 21, w + 2, 22);
+        ctx.fillStyle = COL(o.kind === 'board' ? 'l' : 'f'); ctx.fillRect(x, y - 20, w, 20);
+        ctx.fillStyle = COL('5'); ctx.fillRect(x + 1, y - 19, w - 2, 1); ctx.fillRect(x + 1, y - 2, w - 2, 1); ctx.fillRect(x + 1, y - 19, 1, 18); ctx.fillRect(x + w - 2, y - 19, 1, 18);
+        if (o.kind === 'board') { ctx.fillStyle = COL('m'); ctx.fillRect(x + 3, y - 4, 12, 1); ctx.fillStyle = COL('l'); ctx.fillRect(x + 15, y - 4, 12, 1); ctx.fillStyle = COL('n'); ctx.fillRect(x + 27, y - 4, 12, 1); }
+        let el = this.signEls[o.id];
+        if (!el) { el = document.createElement('div'); el.className = 'sign'; el.innerHTML = o.text; $('signs').appendChild(el); this.signEls[o.id] = el; }
+        el.style.left = Math.round((x + w / 2 + sh) * UNIT) + 'px'; el.style.top = Math.round((y - 11) * UNIT) + 'px';
+      }
+    }
+    // машина: фары, глазки, фонари
+    const tilt = clamp((LANES[this.lane] - this.x) * 0.012, -0.24, 0.24);
+    const cx = Math.round(this.x), q = Math.round(tilt / 0.06) * 0.06;
+    ctx.drawImage(this.beam, cx - 35, CAR_Y - 84);
+    shadow(cx, CAR_Y + 50, 26);
+    for (const p of this.parts) { ctx.fillStyle = COL(p.c); ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+    ctx.save(); ctx.translate(cx, CAR_Y + 25); ctx.rotate(q); ctx.drawImage(this.carImg, -13, -25);
+    const gl = ((this.t * 5) | 0) % 2 ? GLOW.ring : GLOW.tiny;
+    ctx.drawImage(gl, -13 + 5 - (gl.width >> 1), -25 + 2 - (gl.height >> 1)); ctx.drawImage(gl, 13 - 5 - (gl.width >> 1), -25 + 2 - (gl.height >> 1));
+    ctx.drawImage(GLOW.tail, -13 + 3 - 6, 25 - 3 - 4); ctx.drawImage(GLOW.tail, 13 - 3 - 7, 25 - 3 - 4);
+    ctx.restore();
+    ctx.restore();
+    if (this.flash > 0) { this.flash -= 1 / 60; ctx.fillStyle = ditherPat('5', 8); ctx.fillRect(0, 0, VW, VH); }
+    // HUD: прогресс
+    ctx.fillStyle = COL('0'); ctx.fillRect(0, 0, VW, 21);
+    ctx.fillStyle = COL('2'); ctx.fillRect(0, 21, VW, 1);
+    const pr = clamp(this.dist / this.len, 0, 1), bx = 4, bw = 190;
+    ctx.fillStyle = COL('2'); ctx.fillRect(bx, 14, bw, 4); ctx.fillStyle = COL('1'); ctx.fillRect(bx + 1, 15, bw - 2, 2);
+    ctx.fillStyle = COL('p'); ctx.fillRect(bx + 1, 15, Math.round((bw - 2) * pr), 2);
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = COL(i % 2 ? '5' : '0'); ctx.fillRect(bx + bw - 4, 12 + i * 2, 2, 2); ctx.fillStyle = COL(i % 2 ? '0' : '5'); ctx.fillRect(bx + bw - 2, 12 + i * 2, 2, 2); }
+    const ix = bx + Math.round((bw - 8) * pr);
+    ctx.fillStyle = COL('0'); ctx.fillRect(ix - 1, 11, 9, 7); ctx.fillStyle = COL('u'); ctx.fillRect(ix, 12, 7, 5); ctx.fillStyle = COL('s'); ctx.fillRect(ix + 6, 12, 1, 1); ctx.fillRect(ix + 6, 16, 1, 1); ctx.fillStyle = COL('n'); ctx.fillRect(ix, 12, 1, 1); ctx.fillRect(ix, 16, 1, 1);
+  },
+};
+
+// =====================================================================
+//  ФИНИШ: кривая парковка сразу на два места
+// =====================================================================
+function makeFinishBG() {
+  const [c, g] = makeCanvas(VW, VH);
+  g.fillStyle = COL('0'); g.fillRect(0, 0, VW, 24); g.fillStyle = COL('5');
+  for (let i = 0; i < 26; i++) g.fillRect((Math.random() * VW) | 0, (Math.random() * 20) | 0, 1, 1);
+  // здание праздника
+  g.fillStyle = COL('e'); g.fillRect(0, 18, VW, 102); g.fillStyle = COL('1'); g.fillRect(0, 18, VW, 3);
+  g.fillStyle = COL('l'); for (let x = 0; x < VW; x += 40) g.fillRect(x, 21, 1, 99);
+  for (let y = 30; y < 92; y += 30) for (let x = 8; x < VW; x += 40) {
+    if (x > 88 && x < 136 && y > 50) continue;
+    g.fillStyle = COL('0'); g.fillRect(x - 1, y - 1, 26, 18); g.fillStyle = COL(Math.random() < 0.75 ? 'p' : 'q'); g.fillRect(x, y, 24, 16);
+    g.fillStyle = COL('i'); g.fillRect(x, y, 24, 2); g.fillStyle = COL('0'); g.fillRect(x + 11, y, 2, 16);
+  }
+  g.fillStyle = COL('0'); g.fillRect(96, 76, 48, 44); g.fillStyle = COL('p'); g.fillRect(98, 78, 44, 42); g.fillStyle = COL('i'); g.fillRect(98, 78, 44, 6);
+  g.fillStyle = COL('3'); g.fillRect(90, 70, 60, 5); g.fillStyle = COL('4'); g.fillRect(90, 70, 60, 1);
+  // шарики
+  const ball = (x, y, ch) => { g.fillStyle = COL('4'); g.fillRect(x, y + 6, 1, 14); g.fillStyle = COL('0'); g.fillRect(x - 4, y - 5, 9, 12); g.fillStyle = COL(ch); g.fillRect(x - 3, y - 4, 7, 10); g.fillStyle = COL('5'); g.fillRect(x - 2, y - 3, 2, 2); };
+  [[80, 84, 'n'], [86, 76, 'm'], [74, 78, 'p'], [158, 84, 'c'], [152, 76, 'h'], [164, 78, 'n']].forEach((b) => ball(...b));
+  // тротуар и парковка
+  g.fillStyle = COL('4'); g.fillRect(0, 120, VW, 12); g.fillStyle = COL('3'); for (let x = 0; x < VW; x += 12) g.fillRect(x, 120, 1, 12); g.fillRect(0, 131, VW, 1);
+  g.fillStyle = COL('2'); g.fillRect(0, 132, VW, VH - 132);
+  for (let i = 0; i < 300; i++) { g.fillStyle = COL(Math.random() < 0.5 ? '1' : '3'); g.fillRect((Math.random() * VW) | 0, 132 + ((Math.random() * (VH - 132)) | 0), 1, 1); }
+  g.fillStyle = COL('5'); g.fillRect(16, 140, 208, 1);
+  for (const x of [16, 68, 120, 172, 224]) g.fillRect(x, 140, 1, 62);
+  return c;
+}
+const Finish = {
+  enter() {
+    this.bg = this.bg || makeFinishBG();
+    this.t = 0; this.car = { x: 120, y: 380, a: 0 }; this.smoke = []; this.conf = []; this.skid = makeCanvas(VW, VH); this.heroT = -1; this.stage = 0;
+    setPad(false); hudButtons(false, true);
+    if (!G.stats.t1) G.stats.t1 = performance.now();
+    AU.play('theme');
+  },
+  exit() { hudButtons(false, false); },
+  update(dt) {
+    this.t += dt; const t = this.t, c = this.car;
+    if (t < 1.4) { const k = easeOut(t / 1.4); c.y = lerp(380, 238, k); }
+    else if (t < 2.25) {
+      const k = easeOut((t - 1.4) / 0.85); c.y = lerp(238, 178, k); c.a = lerp(0, -0.52, k); c.x = lerp(120, 117, k);
+      if (!this.screech) { this.screech = true; AU.sfx('screech'); }
+      // следы шин и дым
+      const [, sg] = this.skid; sg.fillStyle = COL('1');
+      for (const s of [-1, 1]) {
+        const wx = c.x + Math.cos(c.a) * 9 * s - Math.sin(c.a) * 16, wy = c.y + Math.sin(c.a) * 9 * s + Math.cos(c.a) * 16;
+        sg.fillRect(Math.round(wx), Math.round(wy), 2, 2);
+        if (Math.random() < 0.6) this.smoke.push({ x: wx, y: wy, vx: rnd(-20, 20), vy: rnd(-10, 14), t: 0, life: rnd(0.5, 1) });
+      }
+    } else if (this.stage === 0) { this.stage = 1; c.a = -0.52; setTimeout(() => AU.sfx('honk'), 150); }
+    if (this.stage === 1 && t > 2.75) {
+      this.stage = 2; this.heroT = 0; AU.sfx('door');
+      setTimeout(() => { if (G.name !== 'finish') return; AU.sfx('pop'); AU.sfx('fanfare'); confettiBurst(this.conf, 90, 120, 20, 110); UI.caption('С ДНЁМ РОЖДЕНИЯ!<small>припарковался сразу на два места — как положено</small>', 2.6); }, 350);
+    }
+    if (this.heroT >= 0) this.heroT += dt;
+    if (this.stage === 2 && t > 5.6 && !G.fading) { this.stage = 3; go('invite'); }
+    for (const s of this.smoke) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; } this.smoke = this.smoke.filter((s) => s.t < s.life);
+    confettiUpdate(this.conf, dt, VH);
+    if ((Input.pressed.a) && this.stage === 2 && t > 3.4 && !G.fading) { this.stage = 3; go('invite'); }
+  },
+  tap() { if (this.stage === 2 && this.t > 3.4 && !G.fading) { this.stage = 3; go('invite'); } },
+  draw() {
+    ctx.drawImage(this.bg, 0, 0); ctx.drawImage(this.skid[0], 0, 0);
+    // гирлянда
+    for (let i = 0; i < 24; i++) { const on = ((G.t * 3 + i) | 0) % 3; ctx.fillStyle = COL(['n', 'p', 'm', 'h'][(i + on) % 4]); ctx.fillRect(4 + i * 10, 24 + (i % 2) * 2, 2, 2); }
+    for (const s of this.smoke) { ctx.fillStyle = COL(s.t / s.life < 0.5 ? '4' : '3'); const r = Math.round(2 + s.t * 5); ctx.fillRect(Math.round(s.x - r / 2), Math.round(s.y - r / 2), r, r); }
+    const c = this.car, q = Math.round(c.a / 0.05) * 0.05;
+    ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(q);
+    shadow(0, 26, 26);
+    ctx.drawImage(IMG.carTop, -13, -25);
+    const gl = ((G.t * 5) | 0) % 2 ? GLOW.ring : GLOW.tiny;
+    ctx.drawImage(gl, -8 - (gl.width >> 1), -23 - (gl.height >> 1)); ctx.drawImage(gl, 8 - (gl.width >> 1), -23 - (gl.height >> 1));
+    ctx.restore();
+    if (this.heroT >= 0) {
+      const k = Math.min(1, this.heroT / 0.4), hx = Math.round(lerp(104, 82, k)), hy = Math.round(lerp(176, 196, k) - Math.sin(k * Math.PI) * 6);
+      shadow(hx, hy, 16); ctx.drawImage(this.heroT < 0.4 ? HERO.left[1] : HERO.down[((G.t * 1.7) | 0) % 2 ? 3 : 0], hx - 12, hy - 31);
+    }
+    confettiDraw(ctx, this.conf);
+  },
+};
+
+// =====================================================================
+//  ПРИГЛАШЕНИЕ
+// =====================================================================
+function fmtTime(ms) { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const Invite = {
+  enter() {
+    setPad(false); hudButtons(false, false);
+    const S = G.stats; if (!S.t1) S.t1 = performance.now();
+    const oil = 1 + S.oil * 0.5;
+    const rows = [
+      ['Залито масла', fmtNum(oil) + ' л'],
+      ['Ошибок iDrive', String(S.errors)],
+      ['Поворотников включено', '0' + (S.lanes ? ' из ' + S.lanes : '')],
+      ['Мест на парковке занято', '2'],
+      ['M-полосок', G.secrets.filter(Boolean).length + ' из 3' + (G.secrets.every(Boolean) ? ' · M5' : '')],
+      ['Время прохождения', fmtTime(S.t1 - S.t0) + (S.skipped ? ' (срезал)' : '')],
+    ];
+    if (S.gifts) rows.splice(4, 0, ['Подарков собрано', String(S.gifts)]);
+    $('stats').innerHTML = '<div class="st-h">ИТОГИ ЗАЕЗДА · E60</div>' + rows.map(([a, b]) => '<span>' + esc(a) + ':</span><b>' + esc(b) + '</b>').join('');
+    $('tkTitle').textContent = CONFIG.name + ' зовёт тебя на свой день рождения!';
+    $('tkWhen').textContent = CONFIG.dateText + (CONFIG.time ? ', ' + CONFIG.time : '');
+    $('tkWhere').innerHTML = esc(CONFIG.place) + (CONFIG.address ? '<br>' + esc(CONFIG.address) : '');
+    $('tkDetRow').style.display = CONFIG.details ? '' : 'none'; $('tkDet').textContent = CONFIG.details;
+    $('tkRsvp').textContent = CONFIG.rsvpText || ''; $('tkRsvpRow').style.display = (CONFIG.rsvpText || CONFIG.rsvpUrl) ? '' : 'none';
+    $('tkCar').textContent = 'BMW E60' + (CONFIG.plate ? ' · ' + CONFIG.plate : '');
+    const yes = $('bYes'), link = rsvpLink();
+    if (link) yes.href = link; else yes.removeAttribute('href');
+    $('note').textContent = '';
+    $('invite').classList.remove('hide'); $('invite').scrollTop = 0;
+    const dpr = window.devicePixelRatio || 1, avail = Math.min(window.innerWidth - 20, 430);
+    const k = Math.max(1, Math.floor(avail * dpr / 160)) / dpr;
+    const mini = $('mini'); mini.style.width = 160 * k + 'px'; mini.style.height = 84 * k + 'px';
+    this.g = mini.getContext('2d'); this.g.imageSmoothingEnabled = false;
+    this.car = this.car || scaled(IMG.carFrontLit, 2);
+    this.conf = []; this.t = 0; this.stars = Array.from({ length: 30 }, () => [(Math.random() * 160) | 0, (Math.random() * 40) | 0, Math.random() * 6]);
+    AU.play('theme');
+  },
+  exit() { $('invite').classList.add('hide'); },
+  update(dt) {
+    this.t += dt;
+    if (Math.random() < dt * 22) this.conf.push({ x: rnd(0, 160), y: -2, vx: rnd(-10, 10), vy: rnd(14, 34), c: pick(['m', 'l', 'n', 'p', 'c', 'h', '5', 'q']), t: rnd(0, 6), life: 9 });
+    confettiUpdate(this.conf, dt, 84);
+  },
+  draw() {
+    const g = this.g; if (!g) return;
+    g.fillStyle = COL('0'); g.fillRect(0, 0, 160, 84);
+    g.fillStyle = COL('e'); g.fillRect(0, 40, 160, 44); g.fillStyle = ditherPat('e', 8); g.fillRect(0, 30, 160, 10);
+    for (const [x, y, p] of this.stars) if (Math.sin(this.t * 2 + p) > -0.3) { g.fillStyle = COL('5'); g.fillRect(x, y, 1, 1); }
+    // M-полосы по диагонали
+    const mc = ['m', 'l', 'n'];
+    for (let i = 0; i < 3; i++) { g.fillStyle = COL(mc[i]); for (let x = 0; x < 160; x++) { const y = 70 - x * 0.35 + i * 5; g.fillRect(x, Math.round(y), 1, 4); } }
+    g.fillStyle = COL('2'); g.fillRect(0, 80, 160, 4);
+    g.drawImage(this.car, 16, 6); drawPlate(g, 16, 6, 2);
+    const gl = ((this.t * 3) | 0) % 2 ? GLOW.ringBig : GLOW.ring;
+    for (const [rx, ry] of [[17, 45], [32, 46], [95, 46], [111, 45]]) g.drawImage(gl, 16 + rx - (gl.width >> 1), 6 + ry - (gl.height >> 1));
+    g.drawImage(RINGS2, 16, 6);
+    confettiDraw(g, this.conf);
+  },
+};
+$('bAgain').addEventListener('click', () => { AU.sfx('select'); resetRun(); go('title'); });
+// ссылка «Я буду»: для t.me-ссылок сразу подставляем текст сообщения в поле ввода
+function rsvpLink() {
+  const u = String(CONFIG.rsvpUrl || '').trim(); if (!u) return '';
+  if (CONFIG.rsvpMessage && /^https:\/\/t\.me\//i.test(u) && !/[?&]text=/.test(u)) return u + (u.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(CONFIG.rsvpMessage);
+  return u;
+}
+$('bYes').addEventListener('click', (e) => {
+  AU.sfx('pop'); AU.sfx('fanfare');
+  if (Invite.conf) confettiBurst(Invite.conf, 70, 80, 84, 70);
+  if (rsvpLink()) { $('note').textContent = 'Открываю Telegram — напиши Ашоту, что придёшь!'; return; }
+  e.preventDefault();
+  $('note').textContent = 'Ура! Ждём тебя: ' + CONFIG.dateText + (CONFIG.time ? ', ' + CONFIG.time : '') + (CONFIG.place ? ', ' + CONFIG.place : '') + '.' + (CONFIG.rsvpText ? ' ' + CONFIG.rsvpText : '');
+});
+
+// =====================================================================
+//  ЗАПУСК
+// =====================================================================
+Object.assign(SCENES, { title: Title, yard: Yard, race: Race, finish: Finish, invite: Invite });
+let lastT = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = (now - lastT) / 1000; lastT = now;
+  if (!(dt > 0)) dt = 0; if (dt > 0.05) dt = 0.05;
+  G.t += dt;
+  if (!G.paused) { updateFade(dt); UI.update(dt); if (G.scene) G.scene.update(dt); }
+  if (G.name !== 'invite' || G.fading) { if (G.scene) G.scene.draw(); drawFade(); }
+  else G.scene.draw();
+  Input.endFrame();
+}
+resetRun(); updateMuteUI(); layout();
+switchScene('title');
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
